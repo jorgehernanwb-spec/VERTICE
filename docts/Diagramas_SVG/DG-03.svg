@@ -1,0 +1,112 @@
+<svg height="554pt" viewbox="0.00 0.00 743.70 554.20" width="744pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-03_graph0" transform="scale(1 1) rotate(0) translate(21.6 532.6)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-532.6 722.1,-532.6 722.1,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<!-- a -->
+<g class="node" id="DG-03_node1">
+<title>a</title>
+<path d="M478,-511C478,-511 302,-511 302,-511 296,-511 290,-505 290,-499 290,-499 290,-487 290,-487 290,-481 296,-475 302,-475 302,-475 478,-475 478,-475 484,-475 490,-481 490,-487 490,-487 490,-499 490,-499 490,-505 484,-511 478,-511" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-490.2">Reparto → pedido el día anterior</text>
+</g>
+<!-- b -->
+<g class="node" id="DG-03_node2">
+<title>b</title>
+<path d="M463,-438C463,-438 317,-438 317,-438 311,-438 305,-432 305,-426 305,-426 305,-408 305,-408 305,-402 311,-396 317,-396 317,-396 463,-396 463,-396 469,-396 475,-402 475,-408 475,-408 475,-426 475,-426 475,-432 469,-438 463,-438" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-420.2">Obtener ocurrencia única</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-408.2">proveedor + fecha reparto</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g class="edge" id="DG-03_edge1">
+<title>a-&gt;b</title>
+<path d="M390,-474.84C390,-466.98 390,-457.43 390,-448.42" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="393.5,-448.22 390,-438.22 386.5,-448.22 393.5,-448.22" stroke="#5c584e"></polygon>
+</g>
+<!-- c -->
+<g class="node" id="DG-03_node3">
+<title>c</title>
+<path d="M472.5,-359C472.5,-359 307.5,-359 307.5,-359 301.5,-359 295.5,-353 295.5,-347 295.5,-347 295.5,-329 295.5,-329 295.5,-323 301.5,-317 307.5,-317 307.5,-317 472.5,-317 472.5,-317 478.5,-317 484.5,-323 484.5,-329 484.5,-329 484.5,-347 484.5,-347 484.5,-353 478.5,-359 472.5,-359" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-341.2">Planificar 22 / 23 / 00 / 01 / 02</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-329.2">Misma ocurrencia</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g class="edge" id="DG-03_edge2">
+<title>b-&gt;c</title>
+<path d="M390,-395.77C390,-387.63 390,-378.08 390,-369.16" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="393.5,-369.1 390,-359.1 386.5,-369.1 393.5,-369.1" stroke="#5c584e"></polygon>
+</g>
+<!-- d -->
+<g class="node" id="DG-03_node4">
+<title>d</title>
+<path d="M378.25,-277.57C378.25,-277.57 256.75,-252.43 256.75,-252.43 250.88,-251.22 250.88,-248.78 256.75,-247.57 256.75,-247.57 378.25,-222.43 378.25,-222.43 384.12,-221.22 395.88,-221.22 401.75,-222.43 401.75,-222.43 523.25,-247.57 523.25,-247.57 529.12,-248.78 529.12,-251.22 523.25,-252.43 523.25,-252.43 401.75,-277.57 401.75,-277.57 395.88,-278.78 384.12,-278.78 378.25,-277.57" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-247.2">¿Respuesta o alarma?</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g class="edge" id="DG-03_edge3">
+<title>c-&gt;d</title>
+<path d="M390,-316.62C390,-308.68 390,-299.3 390,-290.16" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="393.5,-290.02 390,-280.02 386.5,-290.02 393.5,-290.02" stroke="#5c584e"></polygon>
+</g>
+<!-- e -->
+<g class="node" id="DG-03_node5">
+<title>e</title>
+<path d="M174,-152C174,-152 12,-152 12,-152 6,-152 0,-146 0,-140 0,-140 0,-122 0,-122 0,-116 6,-110 12,-110 12,-110 174,-110 174,-110 180,-110 186,-116 186,-122 186,-122 186,-140 186,-140 186,-146 180,-152 174,-152" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="93" y="-134.2">Guardar respuesta + historial</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="93" y="-122.2">Cancelar planes restantes</text>
+</g>
+<!-- d&#45;&gt;e -->
+<g class="edge" id="DG-03_edge4">
+<title>d-&gt;e</title>
+<path d="M341.62,-229.94C290.19,-209.68 208.77,-177.6 153.22,-155.72" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="154.43,-152.44 143.85,-152.03 151.87,-158.95 154.43,-152.44" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="292.5" y="-194">respuesta</text>
+</g>
+<!-- f -->
+<g class="node" id="DG-03_node6">
+<title>f</title>
+<path d="M378.32,-170.26C378.32,-170.26 222.68,-133.74 222.68,-133.74 216.84,-132.37 216.84,-129.63 222.68,-128.26 222.68,-128.26 378.32,-91.74 378.32,-91.74 384.16,-90.37 395.84,-90.37 401.68,-91.74 401.68,-91.74 557.32,-128.26 557.32,-128.26 563.16,-129.63 563.16,-132.37 557.32,-133.74 557.32,-133.74 401.68,-170.26 401.68,-170.26 395.84,-171.63 384.16,-171.63 378.32,-170.26" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-134.2">¿Pendiente, revisión vigente</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-122.2">y dentro de ventana?</text>
+</g>
+<!-- d&#45;&gt;f -->
+<g class="edge" id="DG-03_edge5">
+<title>d-&gt;f</title>
+<path d="M390,-219.78C390,-208.78 390,-195.92 390,-183.49" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="393.5,-183.2 390,-173.2 386.5,-183.2 393.5,-183.2" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="407.5" y="-194">alarma</text>
+</g>
+<!-- g -->
+<g class="node" id="DG-03_node7">
+<title>g</title>
+<path d="M688.5,-39C688.5,-39 529.5,-39 529.5,-39 523.5,-39 517.5,-33 517.5,-27 517.5,-27 517.5,-15 517.5,-15 517.5,-9 523.5,-3 529.5,-3 529.5,-3 688.5,-3 688.5,-3 694.5,-3 700.5,-9 700.5,-15 700.5,-15 700.5,-27 700.5,-27 700.5,-33 694.5,-39 688.5,-39" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="609" y="-18.2">Mostrar aviso si hay permiso</text>
+</g>
+<!-- f&#45;&gt;g -->
+<g class="edge" id="DG-03_edge6">
+<title>f-&gt;g</title>
+<path d="M446.4,-102.19C483.35,-83.96 530.95,-60.49 565.09,-43.66" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="566.92,-46.66 574.34,-39.09 563.82,-40.38 566.92,-46.66" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="535.5" y="-63">sí</text>
+</g>
+<!-- h -->
+<g class="node" id="DG-03_node8">
+<title>h</title>
+<path d="M470,-42C470,-42 310,-42 310,-42 304,-42 298,-36 298,-30 298,-30 298,-12 298,-12 298,-6 304,0 310,0 310,0 470,0 470,0 476,0 482,-6 482,-12 482,-12 482,-30 482,-30 482,-36 476,-42 470,-42" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-24.2">Descartar aviso</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390" y="-12.2">Conservar estado de negocio</text>
+</g>
+<!-- f&#45;&gt;h -->
+<g class="edge" id="DG-03_edge7">
+<title>f-&gt;h</title>
+<path d="M390,-88.86C390,-76.76 390,-63.73 390,-52.43" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="393.5,-52.2 390,-42.2 386.5,-52.2 393.5,-52.2" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="396.5" y="-63">no</text>
+</g>
+<!-- g&#45;&gt;d -->
+<g class="edge" id="DG-03_edge8">
+<title>g-&gt;d</title>
+<path d="M610.93,-39.12C613.39,-69.62 614.03,-133.83 582,-173 556.48,-204.21 516.34,-222.66 479.34,-233.55" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="478.2,-230.23 469.5,-236.29 480.08,-236.98 478.2,-230.23" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="651" y="-128.5">siguiente evento</text>
+</g>
+</g>
+</svg>

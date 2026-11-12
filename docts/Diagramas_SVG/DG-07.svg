@@ -1,0 +1,136 @@
+<svg height="254pt" viewbox="0.00 0.00 1562.70 254.20" width="1563pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-07_graph0" transform="scale(1 1) rotate(0) translate(21.6 232.6)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-232.6 1541.1,-232.6 1541.1,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<!-- o -->
+<g class="node" id="DG-07_node1">
+<title>o</title>
+<polygon fill="#f5f0e5" points="43.5,-174.5 43.5,-210.5 344.5,-210.5 344.5,-174.5 43.5,-174.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="116.5" y="-189.7">ResolveOrderUseCase</text>
+<polyline fill="none" points="189.5,-174.5 189.5,-210.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="267" y="-189.7">+ execute(id, response)</text>
+</g>
+<!-- r -->
+<g class="node" id="DG-07_node5">
+<title>r</title>
+<polygon fill="#f5f0e5" points="0,-87.5 0,-123.5 388,-123.5 388,-87.5 0,-87.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="89.5" y="-102.7">«interface» OrderRepository</text>
+<polyline fill="none" points="179,-87.5 179,-123.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="283.5" y="-102.7">+ resolveAndQueueCancellation()</text>
+</g>
+<!-- o&#45;&gt;r -->
+<g class="edge" id="DG-07_edge1">
+<title>o-&gt;r</title>
+<path d="M194,-174.3C194,-162.66 194,-147.05 194,-133.74" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="197.5,-133.68 194,-123.68 190.5,-133.68 197.5,-133.68" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="203" y="-148">usa</text>
+</g>
+<!-- p -->
+<g class="node" id="DG-07_node2">
+<title>p</title>
+<polygon fill="#f5f0e5" points="487,-174.5 487,-210.5 753,-210.5 753,-174.5 487,-174.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="571" y="-189.7">MarkPaymentPaidUseCase</text>
+<polyline fill="none" points="655,-174.5 655,-210.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="704" y="-189.7">+ execute(id)</text>
+</g>
+<!-- s -->
+<g class="node" id="DG-07_node6">
+<title>s</title>
+<polygon fill="#f5f0e5" points="412.5,-87.5 412.5,-123.5 827.5,-123.5 827.5,-87.5 412.5,-87.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="510.5" y="-102.7">«interface» PaymentRepository</text>
+<polyline fill="none" points="608.5,-87.5 608.5,-123.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="718" y="-102.7">+ markPaidAndQueueCancellation()</text>
+</g>
+<!-- p&#45;&gt;s -->
+<g class="edge" id="DG-07_edge2">
+<title>p-&gt;s</title>
+<path d="M620,-174.3C620,-162.66 620,-147.05 620,-133.74" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="623.5,-133.68 620,-123.68 616.5,-133.68 623.5,-133.68" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="629" y="-148">usa</text>
+</g>
+<!-- g -->
+<g class="node" id="DG-07_node3">
+<title>g</title>
+<polygon fill="#f5f0e5" points="858.5,-174.5 858.5,-210.5 1163.5,-210.5 1163.5,-174.5 858.5,-174.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="948" y="-189.7">RegisterGasChangeUseCase</text>
+<polyline fill="none" points="1037.5,-174.5 1037.5,-210.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="1100.5" y="-189.7">+ execute(instant)</text>
+</g>
+<!-- t -->
+<g class="node" id="DG-07_node7">
+<title>t</title>
+<polygon fill="#f5f0e5" points="852,-84.5 852,-126.5 1170,-126.5 1170,-84.5 852,-84.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="936.5" y="-102.7">«interface» GasRepository</text>
+<polyline fill="none" points="1021,-84.5 1021,-126.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="1032" y="-108.7">+ replaceActiveCycle()</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="1032" y="-96.7">+ observeCycles()</text>
+</g>
+<!-- g&#45;&gt;t -->
+<g class="edge" id="DG-07_edge3">
+<title>g-&gt;t</title>
+<path d="M1011,-174.3C1011,-163.54 1011,-149.37 1011,-136.77" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="1014.5,-136.66 1011,-126.66 1007.5,-136.66 1014.5,-136.66" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="1020" y="-148">usa</text>
+</g>
+<!-- e -->
+<g class="node" id="DG-07_node4">
+<title>e</title>
+<polygon fill="#f5f0e5" points="1194.5,-87.5 1194.5,-123.5 1519.5,-123.5 1519.5,-87.5 1194.5,-87.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="1264.5" y="-102.7">EstimateGasUseCase</text>
+<polyline fill="none" points="1334.5,-87.5 1334.5,-123.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="1427" y="-102.7">+ execute(cycles): Estimate?</text>
+</g>
+<!-- c -->
+<g class="node" id="DG-07_node10">
+<title>c</title>
+<polygon fill="#f5f0e5" points="1136,-0.5 1136,-36.5 1368,-36.5 1368,-0.5 1136,-0.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="1173" y="-15.7">GasCycle</text>
+<polyline fill="none" points="1210,-0.5 1210,-36.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="1289" y="-15.7">id, installedAt, endedAt?</text>
+</g>
+<!-- e&#45;&gt;c -->
+<g class="edge" id="DG-07_edge4">
+<title>e-&gt;c</title>
+<path d="M1335.75,-87.3C1320.1,-74.63 1298.61,-57.23 1281.32,-43.24" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="1283.19,-40.25 1273.22,-36.68 1278.79,-45.69 1283.19,-40.25" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="1340.5" y="-58">calcula sobre</text>
+</g>
+<!-- m -->
+<g class="node" id="DG-07_node8">
+<title>m</title>
+<polygon fill="#f5f0e5" points="59.5,-0.5 59.5,-36.5 328.5,-36.5 328.5,-0.5 59.5,-0.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="118" y="-15.7">OrderOccurrence</text>
+<polyline fill="none" points="176.5,-0.5 176.5,-36.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="252.5" y="-15.7">id, deliveryDate, status</text>
+</g>
+<!-- r&#45;&gt;m -->
+<g class="edge" id="DG-07_edge5">
+<title>r-&gt;m</title>
+<path d="M194,-87.3C194,-75.66 194,-60.05 194,-46.74" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="197.5,-46.68 194,-36.68 190.5,-46.68 197.5,-46.68" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="215.5" y="-58">gestiona</text>
+</g>
+<!-- n -->
+<g class="node" id="DG-07_node9">
+<title>n</title>
+<polygon fill="#f5f0e5" points="495,-0.5 495,-36.5 745,-36.5 745,-0.5 495,-0.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="562" y="-15.7">PaymentOccurrence</text>
+<polyline fill="none" points="629,-0.5 629,-36.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="687" y="-15.7">id, period, status</text>
+</g>
+<!-- s&#45;&gt;n -->
+<g class="edge" id="DG-07_edge6">
+<title>s-&gt;n</title>
+<path d="M620,-87.3C620,-75.66 620,-60.05 620,-46.74" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="623.5,-46.68 620,-36.68 616.5,-46.68 623.5,-46.68" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="641.5" y="-58">gestiona</text>
+</g>
+<!-- t&#45;&gt;c -->
+<g class="edge" id="DG-07_edge7">
+<title>t-&gt;c</title>
+<path d="M1067.81,-84.46C1105.91,-71.03 1155.93,-53.38 1194.23,-39.87" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="1195.44,-43.16 1203.7,-36.53 1193.11,-36.56 1195.44,-43.16" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="1167.5" y="-58">gestiona</text>
+</g>
+</g>
+</svg>

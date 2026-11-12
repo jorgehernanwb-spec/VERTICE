@@ -1,0 +1,66 @@
+<svg height="292pt" viewbox="0.00 0.00 320.70 291.80" width="321pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-06_graph0" transform="scale(1 1) rotate(0) translate(21.6 270.2)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-270.2 299.1,-270.2 299.1,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<!-- s -->
+<g class="node" id="DG-06_node1">
+<title>s</title>
+<ellipse cx="88" cy="-246.8" fill="#f5f0e5" rx="1.8" ry="1.8" stroke="#857044"></ellipse>
+</g>
+<!-- p -->
+<g class="node" id="DG-06_node2">
+<title>p</title>
+<path d="M114.5,-208C114.5,-208 61.5,-208 61.5,-208 55.5,-208 49.5,-202 49.5,-196 49.5,-196 49.5,-184 49.5,-184 49.5,-178 55.5,-172 61.5,-172 61.5,-172 114.5,-172 114.5,-172 120.5,-172 126.5,-178 126.5,-184 126.5,-184 126.5,-196 126.5,-196 126.5,-202 120.5,-208 114.5,-208" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="88" y="-187.2">Pendiente</text>
+</g>
+<!-- s&#45;&gt;p -->
+<g class="edge" id="DG-06_edge1">
+<title>s-&gt;p</title>
+<path d="M88,-244.85C88,-241.49 88,-229.73 88,-218.05" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="91.5,-218.02 88,-208.02 84.5,-218.02 91.5,-218.02" stroke="#5c584e"></polygon>
+</g>
+<!-- p&#45;&gt;p -->
+<g class="edge" id="DG-06_edge3">
+<title>p-&gt;p</title>
+<path d="M126.75,-196.75C140.41,-196.85 151.5,-194.61 151.5,-190 151.5,-186.62 145.52,-184.51 136.93,-183.67" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="136.89,-180.16 126.75,-183.25 136.6,-187.16 136.89,-180.16" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="214.5" y="-187.5">aviso / ventana finalizada</text>
+</g>
+<!-- q -->
+<g class="node" id="DG-06_node3">
+<title>q</title>
+<path d="M107,-125C107,-125 69,-125 69,-125 63,-125 57,-119 57,-113 57,-113 57,-101 57,-101 57,-95 63,-89 69,-89 69,-89 107,-89 107,-89 113,-89 119,-95 119,-101 119,-101 119,-113 119,-113 119,-119 113,-125 107,-125" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="88" y="-104.2">Pagado</text>
+</g>
+<!-- p&#45;&gt;q -->
+<g class="edge" id="DG-06_edge2">
+<title>p-&gt;q</title>
+<path d="M88,-171.82C88,-161.19 88,-147.31 88,-135.2" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="91.5,-135.15 88,-125.15 84.5,-135.15 91.5,-135.15" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="149" y="-146">marcar pagado este mes</text>
+</g>
+<!-- q&#45;&gt;q -->
+<g class="edge" id="DG-06_edge4">
+<title>q-&gt;q</title>
+<path d="M119.1,-114.41C132.51,-115.02 144,-112.55 144,-107 144,-102.93 137.81,-100.51 129.2,-99.76" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="129.15,-96.26 119.1,-99.59 129.04,-103.26 129.15,-96.26" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="209" y="-104.5">acción repetida: sin efecto</text>
+</g>
+<!-- n -->
+<g class="node" id="DG-06_node4">
+<title>n</title>
+<polygon fill="#f5f0e5" points="170,-42 0,-42 0,0 176,0 176,-36 170,-42" stroke="#857044"></polygon>
+<polyline fill="none" points="170,-42 170,-36 " stroke="#857044"></polyline>
+<polyline fill="none" points="176,-36 170,-36 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="88" y="-24.2">Mes siguiente:</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="88" y="-12.2">nueva ocurrencia Pendiente</text>
+</g>
+<!-- q&#45;&gt;n -->
+<g class="edge" id="DG-06_edge5">
+<title>q-&gt;n</title>
+<path d="M88,-88.6C88,-78.11 88,-64.48 88,-52.28" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="91.5,-52.04 88,-42.04 84.5,-52.04 91.5,-52.04" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="130.5" y="-63">no hereda estado</text>
+</g>
+</g>
+</svg>

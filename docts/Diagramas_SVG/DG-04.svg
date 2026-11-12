@@ -1,0 +1,109 @@
+<svg height="542pt" viewbox="0.00 0.00 680.70 542.20" width="681pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-04_graph0" transform="scale(1 1) rotate(0) translate(21.6 520.6)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-520.6 659.1,-520.6 659.1,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<!-- a -->
+<g class="node" id="DG-04_node1">
+<title>a</title>
+<path d="M415.5,-499C415.5,-499 265.5,-499 265.5,-499 259.5,-499 253.5,-493 253.5,-487 253.5,-487 253.5,-475 253.5,-475 253.5,-469 259.5,-463 265.5,-463 265.5,-463 415.5,-463 415.5,-463 421.5,-463 427.5,-469 427.5,-475 427.5,-475 427.5,-487 427.5,-487 427.5,-493 421.5,-499 415.5,-499" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="340.5" y="-478.2">Servicio + período mensual</text>
+</g>
+<!-- b -->
+<g class="node" id="DG-04_node2">
+<title>b</title>
+<path d="M409.5,-426C409.5,-426 271.5,-426 271.5,-426 265.5,-426 259.5,-420 259.5,-414 259.5,-414 259.5,-402 259.5,-402 259.5,-396 265.5,-390 271.5,-390 271.5,-390 409.5,-390 409.5,-390 415.5,-390 421.5,-396 421.5,-402 421.5,-402 421.5,-414 421.5,-414 421.5,-420 415.5,-426 409.5,-426" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="340.5" y="-405.2">Obtener ocurrencia única</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g class="edge" id="DG-04_edge1">
+<title>a-&gt;b</title>
+<path d="M340.5,-462.81C340.5,-454.79 340.5,-445.05 340.5,-436.07" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="344,-436.03 340.5,-426.03 337,-436.03 344,-436.03" stroke="#5c584e"></polygon>
+</g>
+<!-- c -->
+<g class="node" id="DG-04_node3">
+<title>c</title>
+<path d="M329.38,-348.49C329.38,-348.49 277.62,-327.51 277.62,-327.51 272.06,-325.25 272.06,-320.75 277.62,-318.49 277.62,-318.49 329.38,-297.51 329.38,-297.51 334.94,-295.25 346.06,-295.25 351.62,-297.51 351.62,-297.51 403.38,-318.49 403.38,-318.49 408.94,-320.75 408.94,-325.25 403.38,-327.51 403.38,-327.51 351.62,-348.49 351.62,-348.49 346.06,-350.75 334.94,-350.75 329.38,-348.49" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="340.5" y="-320.2">¿Pagado?</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g class="edge" id="DG-04_edge2">
+<title>b-&gt;c</title>
+<path d="M340.5,-389.8C340.5,-382.14 340.5,-372.78 340.5,-363.55" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="344,-363.27 340.5,-353.27 337,-363.27 344,-363.27" stroke="#5c584e"></polygon>
+</g>
+<!-- d -->
+<g class="node" id="DG-04_node4">
+<title>d</title>
+<path d="M163,-222C163,-222 12,-222 12,-222 6,-222 0,-216 0,-210 0,-210 0,-198 0,-198 0,-192 6,-186 12,-186 12,-186 163,-186 163,-186 169,-186 175,-192 175,-198 175,-198 175,-210 175,-210 175,-216 169,-222 163,-222" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="87.5" y="-201.2">Cancelar avisos del período</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g class="edge" id="DG-04_edge3">
+<title>c-&gt;d</title>
+<path d="M306.9,-306.46C262.45,-285.91 183.9,-249.58 133.83,-226.43" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="135.07,-223.14 124.53,-222.12 132.13,-229.5 135.07,-223.14" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="242" y="-267">sí</text>
+</g>
+<!-- e -->
+<g class="node" id="DG-04_node5">
+<title>e</title>
+<path d="M329.01,-242.55C329.01,-242.55 211.99,-207.45 211.99,-207.45 206.25,-205.72 206.25,-202.28 211.99,-200.55 211.99,-200.55 329.01,-165.45 329.01,-165.45 334.75,-163.72 346.25,-163.72 351.99,-165.45 351.99,-165.45 469.01,-200.55 469.01,-200.55 474.75,-202.28 474.75,-205.72 469.01,-207.45 469.01,-207.45 351.99,-242.55 351.99,-242.55 346.25,-244.28 334.75,-244.28 329.01,-242.55" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="340.5" y="-207.2">¿Horario y frecuencia</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="340.5" y="-195.2">configurados?</text>
+</g>
+<!-- c&#45;&gt;e -->
+<g class="edge" id="DG-04_edge4">
+<title>c-&gt;e</title>
+<path d="M340.5,-292.78C340.5,-281.78 340.5,-268.92 340.5,-256.49" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="344,-256.2 340.5,-246.2 337,-256.2 344,-256.2" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="347" y="-267">no</text>
+</g>
+<!-- f -->
+<g class="node" id="DG-04_node6">
+<title>f</title>
+<path d="M264,-112C264,-112 99,-112 99,-112 93,-112 87,-106 87,-100 87,-100 87,-88 87,-88 87,-82 93,-76 99,-76 99,-76 264,-76 264,-76 270,-76 276,-82 276,-88 276,-88 276,-100 276,-100 276,-106 270,-112 264,-112" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="181.5" y="-91.2">Mostrar horario por configurar</text>
+</g>
+<!-- e&#45;&gt;f -->
+<g class="edge" id="DG-04_edge5">
+<title>e-&gt;f</title>
+<path d="M298.31,-174.34C272.42,-156.75 239.69,-134.53 215.48,-118.08" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="217.2,-115.02 206.97,-112.3 213.27,-120.81 217.2,-115.02" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="258" y="-136">no</text>
+</g>
+<!-- g -->
+<g class="node" id="DG-04_node7">
+<title>g</title>
+<path d="M468,-115C468,-115 313,-115 313,-115 307,-115 301,-109 301,-103 301,-103 301,-85 301,-85 301,-79 307,-73 313,-73 313,-73 468,-73 468,-73 474,-73 480,-79 480,-85 480,-85 480,-103 480,-103 480,-109 474,-115 468,-115" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390.5" y="-97.2">Planificar dentro de ventana</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="390.5" y="-85.2">Toteat 5–10 / Internet 10–15</text>
+</g>
+<!-- e&#45;&gt;g -->
+<g class="edge" id="DG-04_edge6">
+<title>e-&gt;g</title>
+<path d="M357.29,-166.74C363.62,-153.06 370.74,-137.68 376.76,-124.68" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="380.09,-125.82 381.12,-115.27 373.74,-122.87 380.09,-125.82" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="378" y="-136">sí</text>
+</g>
+<!-- h -->
+<g class="node" id="DG-04_node8">
+<title>h</title>
+<path d="M542.5,-36C542.5,-36 366.5,-36 366.5,-36 360.5,-36 354.5,-30 354.5,-24 354.5,-24 354.5,-12 354.5,-12 354.5,-6 360.5,0 366.5,0 366.5,0 542.5,0 542.5,0 548.5,0 554.5,-6 554.5,-12 554.5,-12 554.5,-24 554.5,-24 554.5,-30 548.5,-36 542.5,-36" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="454.5" y="-15.2">Revalidar estado al recibir aviso</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g class="edge" id="DG-04_edge7">
+<title>g-&gt;h</title>
+<path d="M407.99,-72.78C415.74,-63.82 424.93,-53.19 433.08,-43.76" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="435.74,-46.04 439.64,-36.19 430.45,-41.46 435.74,-46.04" stroke="#5c584e"></polygon>
+</g>
+<!-- h&#45;&gt;c -->
+<g class="edge" id="DG-04_edge8">
+<title>h-&gt;c</title>
+<path d="M470.97,-36.46C479.16,-46.36 488.21,-59.45 492.5,-73 515.71,-146.3 532.92,-180.59 492.5,-246 471.89,-279.35 431.72,-298.56 397.85,-309.31" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="396.6,-306.03 388.03,-312.26 398.61,-312.74 396.6,-306.03" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="575.5" y="-136">respuesta / nuevo evento</text>
+</g>
+</g>
+</svg>

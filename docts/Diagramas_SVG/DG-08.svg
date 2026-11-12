@@ -1,0 +1,148 @@
+<svg height="302pt" viewbox="0.00 0.00 1208.70 302.20" width="1209pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-08_graph0" transform="scale(1 1) rotate(0) translate(21.6 280.6)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-280.6 1187.1,-280.6 1187.1,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<!-- s -->
+<g class="node" id="DG-08_node1">
+<title>s</title>
+<polygon fill="#f5f0e5" points="334,-216.5 334,-258.5 547,-258.5 547,-216.5 334,-216.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="367.5" y="-234.7">Supplier</text>
+<polyline fill="none" points="401,-216.5 401,-258.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="412" y="-240.7">PK id</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="412" y="-228.7">name, active, revision</text>
+</g>
+<!-- d -->
+<g class="node" id="DG-08_node2">
+<title>d</title>
+<polygon fill="#f5f0e5" points="352,-114.5 352,-156.5 597,-156.5 597,-114.5 352,-114.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="419" y="-132.7">SupplierDeliveryDay</text>
+<polyline fill="none" points="486,-114.5 486,-156.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="497" y="-138.7">PK/FK supplierId</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="497" y="-126.7">PK weekday</text>
+</g>
+<!-- s&#45;&gt;d -->
+<g class="edge" id="DG-08_edge1">
+<title>s-&gt;d</title>
+<path d="M447.38,-216.26C452.27,-201.9 458.9,-182.37 464.39,-166.24" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="467.72,-167.3 467.63,-156.71 461.1,-165.05 467.72,-167.3" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="475" y="-190">1 a 0..7</text>
+</g>
+<!-- o -->
+<g class="node" id="DG-08_node3">
+<title>o</title>
+<polygon fill="#f5f0e5" points="0,-102.5 0,-168.5 327,-168.5 327,-102.5 0,-102.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="58.5" y="-132.7">OrderOccurrence</text>
+<polyline fill="none" points="117,-102.5 117,-168.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="128" y="-150.7">PK id</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="128" y="-138.7">FK supplierId</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="128" y="-126.7">UNIQUE supplierId + deliveryDate</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="128" y="-114.7">status, nameSnapshot</text>
+</g>
+<!-- s&#45;&gt;o -->
+<g class="edge" id="DG-08_edge2">
+<title>s-&gt;o</title>
+<path d="M384.78,-216.38C349.6,-203.68 303.17,-186.92 261.93,-172.03" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="262.99,-168.7 252.39,-168.59 260.61,-175.28 262.99,-168.7" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="346.5" y="-190">1 a 0..N</text>
+</g>
+<!-- r -->
+<g class="node" id="DG-08_node7">
+<title>r</title>
+<polygon fill="#f5f0e5" points="636,-0.5 636,-54.5 971,-54.5 971,-0.5 636,-0.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="685" y="-24.7">ReminderPlan</text>
+<polyline fill="none" points="734,-0.5 734,-54.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="745" y="-36.7">PK id</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="745" y="-24.7">FK orderId? / paymentId? / gasCycleId?</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="745" y="-12.7">fireAt, revision, syncState</text>
+</g>
+<!-- o&#45;&gt;r -->
+<g class="edge" id="DG-08_edge4">
+<title>o-&gt;r</title>
+<path d="M327.34,-103.53C331.43,-102.98 335.49,-102.47 339.5,-102 489.77,-84.22 532.4,-119.51 679.5,-84 702.46,-78.46 726.44,-68.76 747.12,-59" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="748.89,-62.03 756.38,-54.53 745.85,-55.73 748.89,-62.03" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="730.5" y="-76">1 a 0..N</text>
+</g>
+<!-- h -->
+<g class="node" id="DG-08_node8">
+<title>h</title>
+<polygon fill="#f5f0e5" points="358,-0.5 358,-54.5 611,-54.5 611,-0.5 358,-0.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="405" y="-24.7">HistoryEvent</text>
+<polyline fill="none" points="452,-0.5 452,-54.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="463" y="-36.7">PK id</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="463" y="-24.7">type, sourceId, snapshot</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="463" y="-12.7">occurredAt</text>
+</g>
+<!-- o&#45;&gt;h -->
+<g class="edge" id="DG-08_edge7">
+<title>o-&gt;h</title>
+<path d="M260.68,-102.41C303.74,-88.19 354.03,-71.58 396.03,-57.72" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="397.28,-60.99 405.68,-54.53 395.09,-54.34 397.28,-60.99" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="377" y="-76">evento lógico</text>
+</g>
+<!-- v -->
+<g class="node" id="DG-08_node4">
+<title>v</title>
+<polygon fill="#f5f0e5" points="658,-216.5 658,-258.5 891,-258.5 891,-216.5 658,-216.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="689.5" y="-234.7">Service</text>
+<polyline fill="none" points="721,-216.5 721,-258.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="732" y="-240.7">PK id</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="732" y="-228.7">window, time?, frequency?</text>
+</g>
+<!-- p -->
+<g class="node" id="DG-08_node5">
+<title>p</title>
+<polygon fill="#f5f0e5" points="622.5,-102.5 622.5,-168.5 926.5,-168.5 926.5,-102.5 622.5,-102.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="689.5" y="-132.7">PaymentOccurrence</text>
+<polyline fill="none" points="756.5,-102.5 756.5,-168.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="767.5" y="-150.7">PK id</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="767.5" y="-138.7">FK serviceId</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="767.5" y="-126.7">UNIQUE serviceId + period</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="767.5" y="-114.7">status</text>
+</g>
+<!-- v&#45;&gt;p -->
+<g class="edge" id="DG-08_edge3">
+<title>v-&gt;p</title>
+<path d="M774.5,-216.26C774.5,-205.46 774.5,-191.73 774.5,-178.73" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="778,-178.52 774.5,-168.52 771,-178.52 778,-178.52" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="793.5" y="-190">1 a 0..N</text>
+</g>
+<!-- p&#45;&gt;r -->
+<g class="edge" id="DG-08_edge5">
+<title>p-&gt;r</title>
+<path d="M783.28,-102.41C786.54,-90.51 790.25,-76.93 793.6,-64.69" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="797.05,-65.36 796.31,-54.79 790.29,-63.51 797.05,-65.36" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="809.5" y="-76">1 a 0..N</text>
+</g>
+<!-- p&#45;&gt;h -->
+<g class="edge" id="DG-08_edge8">
+<title>p-&gt;h</title>
+<path d="M664.08,-102.43C646.05,-96.64 627.67,-90.4 610.5,-84 590.39,-76.5 568.88,-67.43 549.43,-58.82" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="550.62,-55.52 540.06,-54.64 547.77,-61.91 550.62,-55.52" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="644" y="-76">evento lógico</text>
+</g>
+<!-- g -->
+<g class="node" id="DG-08_node6">
+<title>g</title>
+<polygon fill="#f5f0e5" points="951.5,-108.5 951.5,-162.5 1165.5,-162.5 1165.5,-108.5 951.5,-108.5" stroke="#857044"></polygon>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="988.5" y="-132.7">GasCycle</text>
+<polyline fill="none" points="1025.5,-108.5 1025.5,-162.5 " stroke="#857044"></polyline>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="1036.5" y="-144.7">PK id</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="1036.5" y="-132.7">installedAt, endedAt?</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="start" x="1036.5" y="-120.7">capacityKg = 45</text>
+</g>
+<!-- g&#45;&gt;r -->
+<g class="edge" id="DG-08_edge6">
+<title>g-&gt;r</title>
+<path d="M1035.22,-108.42C1022.8,-95.99 1006.57,-81.92 989.5,-73 978.59,-67.3 966.93,-62.31 954.98,-57.96" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="955.93,-54.59 945.34,-54.6 953.63,-61.2 955.93,-54.59" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="1025.5" y="-76">1 a 0..N</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g class="edge" id="DG-08_edge9">
+<title>g-&gt;h</title>
+<path d="M977.66,-108.46C935.43,-95.84 882.64,-81.59 834.5,-73 741.84,-56.47 716.74,-67.83 623.5,-55 622.75,-54.9 621.99,-54.79 621.24,-54.69" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="621.7,-51.22 611.3,-53.23 620.69,-58.14 621.7,-51.22" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="917" y="-76">evento lógico</text>
+</g>
+</g>
+</svg>

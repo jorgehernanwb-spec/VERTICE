@@ -1,0 +1,1434 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vértice · Requisitos y diagramas v1.0</title><style>*{box-sizing:border-box}body{margin:0;background:#111211;color:#F0EDE6;font:16px/1.6 system-ui,sans-serif}header,main{max-width:1160px;margin:auto;padding:32px 24px}header{text-align:center}h1{font-size:clamp(28px,5vw,48px);color:#B49A62}h2{color:#D1BD93}h3,h4{color:#DFD4BD}a{color:#D1BD93}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}section{background:#1C1C19;padding:28px;margin:24px 0;border:1px solid #38372F;border-radius:18px}.tag{color:#B7B3AA;font-size:13px}.diagram{background:white;padding:12px;border-radius:10px;overflow:auto}.diagram svg{width:100%;height:auto;min-width:520px;display:block}table{border-collapse:collapse;width:100%;font-size:14px}td{border:1px solid #555044;padding:10px;vertical-align:top}tr:first-child{background:#332D22;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 monospace}summary{cursor:pointer;color:#D1BD93;margin-top:18px}@media print{body{background:white;color:#111}section{background:white;border:1px solid #aaa;break-inside:avoid}h1,h2,h3,h4,a,.tag{color:#473B24}details,nav{display:none}.diagram svg{min-width:0}tr:first-child{background:#eee}}@media(max-width:600px){section{padding:16px}main{padding:12px}table{display:block;overflow:auto}}</style><header><div>PROYECTO 1 · ANDROID · 10 NOV 2026</div><h1>VÉRTICE</h1><p>Requisitos, arquitectura y modelos para construir con Codex</p><p>Negro y dorado · Campfrut · Pedidos · Pagos · Gas</p><p>Documentación v1.0. Aplicación Android y pruebas de dispositivo pendientes.</p><nav><a href="#requisitos">Requisitos</a><a href="#arquitectura">Arquitectura</a><a href="#tablero">Tablero</a><a href="#DG-01">DG-01</a><a href="#DG-02">DG-02</a><a href="#DG-03">DG-03</a><a href="#DG-04">DG-04</a><a href="#DG-05">DG-05</a><a href="#DG-06">DG-06</a><a href="#DG-07">DG-07</a><a href="#DG-08">DG-08</a><a href="#DG-09">DG-09</a><a href="#DG-10">DG-10</a><a href="#DG-11">DG-11</a><a href="#DG-12">DG-12</a><a href="#DG-13">DG-13</a><a href="#DG-14">DG-14</a></nav></header><main><section id="requisitos"><h2>Pedidos Notificaciones Vértice — Base maestra</h2><p>Versión 1.0 · 10 de noviembre de 2026 · Responsable: Jorge Hernán Wachtendorff Berríos.</p><p>Estado: especificación y preparación para Codex. La app Android todavía no está implementada.</p><h3>1. Alcance y documentos rectores</h3><p>Aplicación Android local para recordar pedidos, pagos mensuales y cambios de gas. Un usuario inicial. Confirmar pedidos con un toque, sin registrar productos ni cantidades. Proyecto 2, Inventario y Control de Costos, permanece separado y en Excel. No incluye stock, OCR, contabilidad, pagos bancarios, envío de pedidos, cuentas, servidor ni sincronización.</p><p>Se aplica el Protocolo Maestro de Desarrollo de Software con IA (28-10-2026) y la Guía de desarrollo (07-11-2026): arquitectura explícita, responsabilidades separadas, diagramas editables, componentes reutilizables, trazabilidad y pruebas con evidencia. Las reglas de otros proyectos no se incorporan automáticamente.</p><p>Esta revisión sustituye la v0.1 y el modelado anterior: incorpora gas y Campfrut, fija el diseño aprobado y elimina el cierre de decisiones menores como requisito previo para avanzar. Las elecciones técnicas siguientes son propuestas de implementación reversibles, no nuevas reglas comerciales impuestas al usuario.</p><h3>2. Herramientas y arquitectura</h3><table><tr><td>Área</td><td>Selección</td></tr><tr><td>Lenguaje y entorno</td><td>Kotlin y Android Studio</td></tr><tr><td>Interfaz</td><td>Jetpack Compose; MVVM en presentación y flujo unidireccional</td></tr><tr><td>Datos</td><td>Room sobre SQLite, privados y locales</td></tr><tr><td>Recordatorios</td><td>AlarmManager y notificaciones Android</td></tr><tr><td>Organización</td><td>Un módulo Gradle inicial; paquetes UI, dominio, datos y plataforma</td></tr><tr><td>Desarrollo</td><td>Git/GitHub y Codex por tareas verificables</td></tr></table><p>No se necesita Django, Python ni una API propia. Las versiones compatibles de JDK, Gradle, AGP, Kotlin, Compose, Room y SDK se fijarán durante la creación del proyecto; no están instaladas ni verificadas por este documento. MVVM se selecciona para esta app Android, no como arquitectura obligatoria universal.</p><h3>3. Catálogo inicial confirmado</h3><table><tr><td>Categoría</td><td>Proveedor mostrado</td><td>Reparto</td><td>Pedido</td></tr><tr><td>Cervezas</td><td>Edelstoff</td><td>Martes y jueves</td><td>Lunes y miércoles</td></tr><tr><td>Destilados</td><td>Destilados, nombre comercial por completar</td><td>Lunes a sábado</td><td>Domingo a viernes</td></tr><tr><td>Hielos</td><td>Monkey / IceMonkey</td><td>Lunes a sábado</td><td>Domingo a viernes</td></tr><tr><td>Pulpas</td><td>Campfrut</td><td>Lunes a sábado</td><td>Domingo a viernes</td></tr></table><p>Campfrut es la grafía definitiva. No usar Ilse ni Camp Fruit para este proveedor. Los cuatro registros son independientes. No buscar ni inventar un logo de Campfrut.</p><h3>4. Reglas de pedidos</h3><p>La fecha de pedido es la fecha local de reparto menos un día. Avisos predeterminados a las 22:00 y repeticiones 23:00, 00:00, 01:00 y 02:00. Las repeticiones después de medianoche pertenecen al mismo pedido, identificado por proveedor y fecha de reparto. “Pedido realizado” y “No necesito pedir” cancelan los avisos restantes de esa ocurrencia, guardan historial y no alteran pedidos futuros.</p><p>No crear un estado automático “Olvidado”. Al finalizar la ventana cesan las repeticiones y una ocurrencia sin respuesta conserva Pendiente. Proveedores permiten alta, edición y eliminación con nombre, días de reparto y hora. Propuesta técnica: eliminación lógica cuando hay historial; las etiquetas históricas se conservan mediante instantáneas. Cambios de calendario regeneran avisos futuros y anulan planes anteriores mediante revisión, sin reescribir respuestas históricas.</p><p>Propuesta para horario personalizado: primera hora elegida en el día de pedido, repetir cada hora hasta las 02:00 del día siguiente; mostrar la lista resultante antes de guardar. Nunca trasladar una hora diurna automáticamente al día de reparto. Esta generalización debe ser visible en el formulario y sus pruebas; el comportamiento confirmado sigue siendo 22:00–02:00.</p><h3>5. Pagos recurrentes</h3><table><tr><td>Servicio</td><td>Ventana mensual</td><td>Comportamiento</td></tr><tr><td>Toteat</td><td>Días 5 a 10</td><td>Urgencia creciente; riesgo de corte el 14 según información del usuario</td></tr><tr><td>Internet</td><td>Días 10 a 15</td><td>Recordatorio mensual; el 15 no es vencimiento estricto confirmado</td></tr></table><p>“Pagado” resuelve solo el mes seleccionado y detiene sus avisos. No implica pago bancario ni comprobación externa. No presentar el día 14 de Toteat como vencimiento contractual verificado. La hora y frecuencia de avisos de pagos aún no fueron fijadas: configurarlas desde la app y mostrar “Horario por configurar” mientras falten. No heredar silenciosamente 22:00. La urgencia puede mostrarse por cercanía al final de la ventana, sin inventar una frecuencia creciente ni alertas fuera de ella.</p><h3>6. Gas de 45 kg</h3><p>Un cilindro en uso a la vez. Registrar instalación o cambio con fecha/hora; el primer registro inicia el seguimiento y no genera una duración inventada. Cada cambio posterior cierra el ciclo anterior y abre el nuevo en una transacción. Conservar historial y duración de cada ciclo cerrado.</p><p>Propuesta de cálculo: duración en horas transcurridas entre instantes, promedio aritmético de ciclos completos válidos; presentación en días con un decimal. Estimación siguiente = instalación actual + promedio. Mostrar cantidad de ciclos usados. Con cero ciclos cerrados: “Sin datos suficientes”. No incluir el ciclo abierto en el promedio ni afirmar nivel real de gas. Es una estimación de consumo, no un sensor ni una garantía de disponibilidad.</p><p>Rechazar fechas futuras o anteriores al inicio vigente; una corrección histórica recalcula estimación y avisos. No prohibir dos cambios distintos el mismo día; diferenciar por instante e ID. Un aviso preventivo requiere anticipación y hora configuradas por el usuario; mientras falten, mostrar estimación sin prometer una alarma activa. Al registrar un nuevo cambio, invalidar el aviso del ciclo anterior.</p><h3>7. Requisitos y aceptación</h3><table><tr><td>ID</td><td>Requisito</td><td>Aceptación</td></tr><tr><td>RF-01</td><td>Gestionar proveedores</td><td>Nombre, días y hora válidos persisten al reabrir; historial preservado</td></tr><tr><td>RF-02</td><td>Calcular pedidos</td><td>Lunes de reparto produce domingo de pedido</td></tr><tr><td>RF-03</td><td>Repetir avisos</td><td>Cinco avisos por defecto; misma ocurrencia a medianoche</td></tr><tr><td>RF-04</td><td>Resolver pedidos</td><td>Ambas respuestas cancelan el resto; doble toque es idempotente</td></tr><tr><td>RF-05</td><td>Gestionar pagos mensuales</td><td>Una ocurrencia por servicio y mes</td></tr><tr><td>RF-06</td><td>Marcar pagado</td><td>No altera meses futuros ni otros servicios</td></tr><tr><td>RF-07</td><td>Consultar historial</td><td>Pedidos, pagos y gas conservan fecha y resultado</td></tr><tr><td>RF-08</td><td>Diagnosticar permisos</td><td>Bloqueo visible; no mostrar falso éxito al programar</td></tr><tr><td>RF-09</td><td>Navegar por Inicio orbital</td><td>Pedidos, Pagos y Gas accesibles con gesto y botones</td></tr><tr><td>RF-10</td><td>Registrar cambio de gas</td><td>Cerrar ciclo anterior y abrir actual de forma atómica</td></tr><tr><td>RF-11</td><td>Estimar duración de gas</td><td>Media solo de ciclos cerrados; sin datos no hay estimación</td></tr><tr><td>RF-12</td><td>Avisar cambio estimado</td><td>Solo con datos y configuración; invalidar al cambiar cilindro</td></tr><tr><td>RNF-01</td><td>Operación local</td><td>Funciones principales operan sin internet</td></tr><tr><td>RNF-02</td><td>Integridad</td><td>Claves únicas, transacciones y reconciliación evitan duplicados</td></tr><tr><td>RNF-03</td><td>Seguridad</td><td>Datos privados, permisos mínimos y acciones validadas por ID</td></tr><tr><td>RNF-04</td><td>Accesibilidad</td><td>Texto legible, títulos centrados, alternativas a los gestos</td></tr><tr><td>RNF-05</td><td>Mantenimiento</td><td>UI sin SQL ni cálculos de recurrencia; reglas reutilizables</td></tr><tr><td>RNF-06</td><td>Inspector de desarrollo</td><td>Selecciona componentes sin ejecutar; ausente de release</td></tr></table><h3>8. Diseño aprobado</h3><p>Todas las pantallas comparten negro y dorado discreto. Fondo #111211, tarjeta #1C1C19, superficie de acento #211F19, dorado #B49A62, texto #F0EDE6, secundario #B7B3AA y borde #38372F. Los bordes decorativos no deben ser la única señal de estado o foco.</p><p>VÉRTICE y “PEDIDOS Y NOTIFICACIONES” centrados arriba. Icono de engranaje para Ajustes. Todos los títulos de pantallas y paneles centrados. Inicio con rotonda 3D manipulable: Pedidos, Pagos y Gas; arrastre horizontal, flechas y selector con etiquetas. Mantener alternativa sin movimiento y respetar accesibilidad.</p><p>Barra inferior: Inicio, Proveedores, Pagos, Historial y Gas. Ajustes desde el encabezado. Pedidos muestra Edelstoff, Monkey y Campfrut; Pagos usa Toteat y símbolo de internet; Gas usa cilindro. No sustituir ni redibujar logos sin recurso autorizado. El logo definitivo de Vértice debe verificarse antes de incorporarlo; la palabra centrada puede funcionar como recurso provisional explícito.</p><p>“Recordatorios activados” y demás textos de Ajustes deben tener color claro explícito, incluso junto a interruptores. Revisar fuente grande, TalkBack, áreas táctiles y contraste en dispositivo real. El prototipo aprobado es referencia visual y simulación: sus fechas de ejemplo y datos en memoria no son implementación Android.</p><h3>9. Entrega y trazabilidad</h3><p>El paquete incluye arquitectura/ADR, modelo de datos, diseño, 14 diagramas editables y SVG, tablero CSV/Markdown, plan de pruebas, AGENTS.md y prompts por etapa. La planificación está preparada; todas las tareas de código, CI, pruebas Android y APK siguen pendientes.</p><p>Trazar requisito → diagrama → tarea → caso de uso/pantalla → archivo real al implementar → prueba → evidencia/commit. Las rutas del paquete son previstas, no archivos Kotlin existentes. No bloquear el desarrollo por horarios aún no configurados; representar esos estados de forma explícita. La entrega final exige pruebas en teléfono, migraciones, permisos, cancelación de avisos, instalación y recuperación documentadas.</p></section><section id="arquitectura"><h2>Arquitectura y decisiones v1.0</h2><h3>ADR-01 — Kotlin y aplicación local</h3><p>Elegido por el usuario. Kotlin/Compose/Room; sin API ni login. Un módulo app inicialmente evita complejidad innecesaria. Añadir módulos Gradle solo ante necesidad medida. El Proyecto 2 no aporta tablas a este proyecto.</p><h3>ADR-02 — Capas y MVVM</h3><p>UI Compose emite acciones a ViewModel; ViewModel publica StateFlow inmutable y consume casos de uso. Dominio contiene reglas temporales, gas y contratos de repositorio. Datos implementa esos contratos con Room. Plataforma implementa alarmas y notificaciones. Composition root enlaza dependencias; empezar con inyección por constructor, sin imponer un framework de DI.</p><p>Dominio no importa Compose, Context, AlarmManager ni Room. UI y receptores llaman los mismos casos de uso. Repositorios son frontera de persistencia; DAO nunca se usa desde una pantalla. Esta es una adaptación explícita, no una copia literal de la guía Android.</p><table><tr><td>Ruta prevista bajo app/src/main/java/&lt;namespace&gt;/</td><td>Responsabilidad</td><td>Dependencias permitidas</td></tr><tr><td>ui/theme, ui/components</td><td>Tokens, controles compartidos</td><td>Compose y modelos de UI</td></tr><tr><td>ui/home, suppliers, payments, gas, history, settings</td><td>Pantallas, UiState y ViewModels</td><td>Dominio; componentes compartidos</td></tr><tr><td>domain/model, usecase, repository</td><td>Modelos, reglas y contratos</td><td>Kotlin, java.time y coroutines si corresponde</td></tr><tr><td>data/local, data/repository</td><td>Room, DAO, mappers y transacciones</td><td>Contratos de dominio y Room</td></tr><tr><td>platform/reminders</td><td>Scheduler, receptores y notificador</td><td>Contratos y APIs Android</td></tr><tr><td>app/</td><td>Activity y composición de dependencias</td><td>Ensambla las capas</td></tr><tr><td>app/src/debug/</td><td>Inspector y mapa de componentes</td><td>Solo variante debug</td></tr></table><h3>ADR-03 — Tiempo e identidad</h3><p>Propuesta operativa: zona America/Santiago explícita y visible; no usar offset UTC fijo. Fechas comerciales LocalDate; pagos YearMonth; ejecución con Instant y ZoneId. Inyectar Clock para pruebas. Resolver horarios inexistentes por salto DST al primer instante válido; ambiguos con primer offset, documentado y probado. No cambiar fechas comerciales al viajar sin decisión explícita del usuario.</p><p>Clave de pedido: proveedorId + fechaReparto. Clave de pago: servicioId + periodo. Identidad de alarma: tipo + ocurrenciaId + instanteProgramado + revisión. PendingIntent explícito e inmutable con URI única, sin depender de hashCode para distinguir identidades. Validar ID, estado y revisión antes de actuar.</p><h3>ADR-04 — Programación resiliente</h3><p>Room es fuente de verdad. Guardar intención de programación/cancelación y respuesta en transacción; conciliador aplica efectos Android después. Si hay caída entre commit y cancelación, receptor consulta estado y descarta evento resuelto. Reconciliar al abrir, reiniciar teléfono, cambiar hora/zona y recuperar permiso. No reproducir en ráfaga avisos vencidos; pendientes siguen visibles.</p><p>Programar avisos individuales futuros, no alarma periódica que derive a través de DST. Comprobar permisos antes de usar alarmas exactas; no asumir USE_EXACT_ALARM permitido. Prueba técnica temprana evalúa SCHEDULE_EXACT_ALARM y degradación visible a avisos aproximados si se elige ofrecerla. Notificaciones requieren permiso propio en versiones aplicables. No se garantiza puntualidad bajo detención forzada, teléfono apagado o restricciones del fabricante.</p><h3>ADR-05 — Historial y gas</h3><p>Eliminar proveedor con historial significa desactivar y ocultar del catálogo activo; cancelar futuros avisos, preservar instantáneas. Sin borrado destructivo automático. Gas: transacción cierra ciclo abierto y abre nuevo; exclusión mutua en escritura garantiza uno abierto. Estadística calculada, no columna duplicada persistida. Configuración incompleta no impide registrar cambios o consultar historial.</p><h3>Mapa de llamadas previsto</h3><p>Botón de pedido / acción de notificación → ResolveOrderUseCase → OrderRepository.resolveAndQueueCancellation → Room transaction → ReminderReconciler.</p><p>Registrar cambio → RegisterGasChangeUseCase → GasRepository.replaceActiveCycle → Room transaction → EstimateGasUseCase → ReminderReconciler.</p><p>Pantalla Inicio → HomeViewModel → repositorios observables y casos de uso → UiState → HomeScreen. Completar nombres/rutas reales y regresiones por módulo con cada tarea; no añadir números de línea ficticios.</p></section><section id="tablero"><h2>Tablero de desarrollo</h2><p>Tablero documental, no sincronizado con una plataforma externa. Columnas: Preparado, Pendiente, En curso, En revisión, Hecho. Solo B-00 está preparado; ningún código está terminado. Mover a Hecho exige evidencia y aceptación.</p><table><tr><td>ID</td><td>Tarea</td><td>Estado</td><td>Depende de</td><td>Requisitos</td><td>Aceptación</td></tr><tr><td>B-00</td><td>Documentación y modelado</td><td>Preparado</td><td>—</td><td>RF-01…12 / RNF-01…06</td><td>Este paquete y diagramas coherentes</td></tr><tr><td>B-01</td><td>Crear proyecto y fijar entorno</td><td>Pendiente</td><td>B-00</td><td>RNF-05</td><td>Gradle wrapper, catálogo de versiones, build debug y README reproducible</td></tr><tr><td>B-02</td><td>Prueba técnica de notificaciones</td><td>Pendiente</td><td>B-01</td><td>RF-08</td><td>Permitir/denegar/revocar; alarma en dispositivo y diagnóstico con evidencia</td></tr><tr><td>B-03</td><td>Dominio y calendario</td><td>Pendiente</td><td>B-01</td><td>RF-02…06,RF-11</td><td>Medianoche, DST, idempotencia y estadística probadas con reloj fijo</td></tr><tr><td>B-04</td><td>Room y repositorios</td><td>Pendiente</td><td>B-03</td><td>RF-01,RF-07,RNF-02</td><td>Unicidad, transacciones, reapertura y esquema exportado</td></tr><tr><td>B-05</td><td>Tema y navegación accesible</td><td>Pendiente</td><td>B-01</td><td>RF-09,RNF-04</td><td>Paleta común, títulos centrados y ruta completa sin gestos obligatorios</td></tr><tr><td>B-06</td><td>Pedidos completos</td><td>Pendiente</td><td>B-02,B-04,B-05</td><td>RF-01…04</td><td>CRUD, calendario y ambas respuestas con cancelación persistente</td></tr><tr><td>B-07</td><td>Pagos completos</td><td>Pendiente</td><td>B-02,B-04,B-05</td><td>RF-05,RF-06</td><td>Toteat/Internet por mes; falta de horario visible; cancelar al pagar</td></tr><tr><td>B-08</td><td>Gas completo</td><td>Pendiente</td><td>B-02,B-04,B-05</td><td>RF-10…12</td><td>Primer registro, cambio, promedio, historial y aviso configurado</td></tr><tr><td>B-09</td><td>Órbita y marcas</td><td>Pendiente</td><td>B-05,B-06,B-07,B-08</td><td>RF-09,RNF-04</td><td>Gesto, botones, foco, movimiento reducido y recursos verificados</td></tr><tr><td>B-10</td><td>Historial, ajustes e inspector</td><td>Pendiente</td><td>B-06,B-07,B-08</td><td>RF-07,RF-08,RNF-06</td><td>Historial unificado; letra clara; inspector solo debug</td></tr><tr><td>B-11</td><td>Regresión, seguridad y entrega</td><td>Pendiente</td><td>B-09,B-10</td><td>Todos</td><td>CI, pruebas reales, migración, release sin inspector y guía de instalación</td></tr></table><p>Cada tarjeta al comenzar añade responsable, archivo/clase/función reales, pruebas, commit y evidencia. Arquitectura: B-01/B-03/B-04; Atomic Design: B-05/B-09; Unit: B-03; Integration: B-04; UI: B-05/B-09/B-10; E2E: B-06/B-07/B-08/B-11. Estas tarjetas concretan el Protocolo Maestro.</p></section><section id="DG-01"><div class="tag">DG-01 · RNF-01, RNF-03 · v1.0</div><h2>Contexto y límites</h2><div class="diagram"><svg width="465pt" height="312pt"
+ viewBox="0.00 0.00 465.20 312.38" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-01_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 290.78)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-290.78 443.6,-290.78 443.6,21.6 -21.6,21.6"/>
+<g id="DG-01_clust1" class="cluster">
+<title>cluster_phone</title>
+<polygon fill="white" stroke="black" points="8,-81.43 8,-261.18 313,-261.18 313,-81.43 8,-81.43"/>
+<text text-anchor="middle" x="160.5" y="-245.98" font-family="Times,serif" font-size="14.00">Teléfono Android</text>
+</g>
+<!-- u -->
+<g id="DG-01_node1" class="node">
+<title>u</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="311" cy="-21.21" rx="87.86" ry="21.43"/>
+<text text-anchor="middle" x="311" y="-18.41" font-family="DejaVu Sans" font-size="11.00">Usuario de Vértice</text>
+</g>
+<!-- app -->
+<g id="DG-01_node2" class="node">
+<title>app</title>
+<path fill="#f5f0e5" stroke="#857044" d="M245,-230.18C245,-230.18 129,-230.18 129,-230.18 123,-230.18 117,-224.18 117,-218.18 117,-218.18 117,-206.18 117,-206.18 117,-200.18 123,-194.18 129,-194.18 129,-194.18 245,-194.18 245,-194.18 251,-194.18 257,-200.18 257,-206.18 257,-206.18 257,-218.18 257,-218.18 257,-224.18 251,-230.18 245,-230.18"/>
+<text text-anchor="middle" x="187" y="-209.38" font-family="DejaVu Sans" font-size="11.00">Pedidos · Pagos · Gas</text>
+</g>
+<!-- u&#45;&gt;app -->
+<g id="DG-01_edge4" class="edge">
+<title>u&#45;&gt;app</title>
+<path fill="none" stroke="#5c584e" d="M317.49,-42.75C324.4,-68.43 332.4,-113.14 317,-147.18 307.42,-168.34 287.84,-182.56 266.72,-192.1"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="265.16,-188.96 257.27,-196.03 267.85,-195.42 265.16,-188.96"/>
+<text text-anchor="middle" x="373.5" y="-115.8" font-family="DejaVu Sans" font-size="10.00">configura / confirma</text>
+</g>
+<!-- db -->
+<g id="DG-01_node3" class="node">
+<title>db</title>
+<path fill="#f5f0e5" stroke="#857044" d="M122,-141.82C122,-144.71 98.24,-147.05 69,-147.05 39.76,-147.05 16,-144.71 16,-141.82 16,-141.82 16,-94.78 16,-94.78 16,-91.89 39.76,-89.55 69,-89.55 98.24,-89.55 122,-91.89 122,-94.78 122,-94.78 122,-141.82 122,-141.82"/>
+<path fill="none" stroke="#857044" d="M122,-141.82C122,-138.94 98.24,-136.6 69,-136.6 39.76,-136.6 16,-138.94 16,-141.82"/>
+<text text-anchor="middle" x="69" y="-121.5" font-family="DejaVu Sans" font-size="11.00">Room / SQLite</text>
+<text text-anchor="middle" x="69" y="-109.5" font-family="DejaVu Sans" font-size="11.00">Datos privados</text>
+</g>
+<!-- app&#45;&gt;db -->
+<g id="DG-01_edge1" class="edge">
+<title>app&#45;&gt;db</title>
+<path fill="none" stroke="#5c584e" d="M117.71,-194.15C107.91,-189.51 98.6,-183.63 91,-176.18 85.54,-170.83 81.41,-163.97 78.3,-156.88"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="81.45,-155.32 74.65,-147.2 74.9,-157.79 81.45,-155.32"/>
+<text text-anchor="middle" x="111" y="-168.18" font-family="DejaVu Sans" font-size="10.00">persiste</text>
+</g>
+<!-- os -->
+<g id="DG-01_node4" class="node">
+<title>os</title>
+<path fill="#f5f0e5" stroke="#857044" d="M293,-139.3C293,-139.3 159,-139.3 159,-139.3 153,-139.3 147,-133.3 147,-127.3 147,-127.3 147,-109.3 147,-109.3 147,-103.3 153,-97.3 159,-97.3 159,-97.3 293,-97.3 293,-97.3 299,-97.3 305,-103.3 305,-109.3 305,-109.3 305,-127.3 305,-127.3 305,-133.3 299,-139.3 293,-139.3"/>
+<text text-anchor="middle" x="226" y="-121.5" font-family="DejaVu Sans" font-size="11.00">Alarmas y notificaciones</text>
+<text text-anchor="middle" x="226" y="-109.5" font-family="DejaVu Sans" font-size="11.00">Sistema Android</text>
+</g>
+<!-- app&#45;&gt;os -->
+<g id="DG-01_edge2" class="edge">
+<title>app&#45;&gt;os</title>
+<path fill="none" stroke="#5c584e" d="M151.57,-193.97C140.38,-186.07 132.44,-176.05 139,-165.18 143.79,-157.23 150.47,-150.59 158.02,-145.06"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="160.07,-147.9 166.5,-139.49 156.22,-142.05 160.07,-147.9"/>
+<text text-anchor="middle" x="186" y="-168.18" font-family="DejaVu Sans" font-size="10.00">programa / cancela</text>
+</g>
+<!-- os&#45;&gt;u -->
+<g id="DG-01_edge5" class="edge">
+<title>os&#45;&gt;u</title>
+<path fill="none" stroke="#5c584e" d="M244.03,-97.14C256.39,-83.3 272.95,-64.78 286.51,-49.61"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="289.24,-51.81 293.29,-42.02 284.02,-47.15 289.24,-51.81"/>
+<text text-anchor="middle" x="289.5" y="-63.43" font-family="DejaVu Sans" font-size="10.00">avisa</text>
+</g>
+<!-- os&#45;&gt;app -->
+<g id="DG-01_edge3" class="edge">
+<title>os&#45;&gt;app</title>
+<path fill="none" stroke="#5c584e" d="M234.94,-139.45C238.58,-150.77 240.75,-164.86 235,-176.18 232.95,-180.22 230.18,-183.9 227.02,-187.23"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="224.63,-184.67 219.55,-193.96 229.32,-189.86 224.63,-184.67"/>
+<text text-anchor="middle" x="258" y="-168.18" font-family="DejaVu Sans" font-size="10.00">eventos</text>
+</g>
+</g>
+</svg>
+</div><p>Sin servidor, envío de pedidos ni cobro bancario. Toteat e Internet son registros locales, no integraciones.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+u [label=&quot;Usuario de Vértice&quot;,shape=ellipse]; subgraph cluster_phone {label=&quot;Teléfono Android&quot;;app [label=&quot;Pedidos · Pagos · Gas&quot;];db [label=&quot;Room / SQLite
+Datos privados&quot;,shape=cylinder];os [label=&quot;Alarmas y notificaciones
+Sistema Android&quot;];app -&gt; db [label=&quot;persiste&quot;];app -&gt; os [label=&quot;programa / cancela&quot;];os -&gt; app [label=&quot;eventos&quot;];}u -&gt; app [label=&quot;configura / confirma&quot;];os -&gt; u [label=&quot;avisa&quot;];
+}</pre></details></section><section id="DG-02"><div class="tag">DG-02 · RF-01 a RF-12 · v1.0</div><h2>Casos de uso</h2><div class="diagram"><svg width="1039pt" height="255pt"
+ viewBox="0.00 0.00 1038.87 255.05" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-02_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 233.45)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-233.45 1017.27,-233.45 1017.27,21.6 -21.6,21.6"/>
+<g id="DG-02_clust1" class="cluster">
+<title>cluster_app</title>
+<polygon fill="white" stroke="black" points="8,-8 8,-167.85 880,-167.85 880,-8 8,-8"/>
+<text text-anchor="middle" x="444" y="-152.65" font-family="Times,serif" font-size="14.00">Vértice</text>
+</g>
+<!-- u -->
+<g id="DG-02_node1" class="node">
+<title>u</title>
+<path fill="#f5f0e5" stroke="transparent" d="M860,-211.85C860,-211.85 774,-211.85 774,-211.85 768,-211.85 762,-205.85 762,-199.85 762,-199.85 762,-187.85 762,-187.85 762,-181.85 768,-175.85 774,-175.85 774,-175.85 860,-175.85 860,-175.85 866,-175.85 872,-181.85 872,-187.85 872,-187.85 872,-199.85 872,-199.85 872,-205.85 866,-211.85 860,-211.85"/>
+<text text-anchor="middle" x="817" y="-191.05" font-family="DejaVu Sans" font-size="11.00">«actor» Usuario</text>
+</g>
+<!-- a -->
+<g id="DG-02_node2" class="node">
+<title>a</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="121" cy="-115.64" rx="105.22" ry="21.43"/>
+<text text-anchor="middle" x="121" y="-112.84" font-family="DejaVu Sans" font-size="11.00">Gestionar proveedores</text>
+</g>
+<!-- u&#45;&gt;a -->
+<g id="DG-02_edge4" class="edge">
+<title>u&#45;&gt;a</title>
+<path fill="none" stroke="#5c584e" d="M761.58,-193.02C636.84,-192.99 337.25,-190.48 239,-167.85 209.73,-161.11 178.64,-147.32 155.73,-135.74"/>
+</g>
+<!-- b -->
+<g id="DG-02_node3" class="node">
+<title>b</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="151" cy="-37.21" rx="82.96" ry="21.43"/>
+<text text-anchor="middle" x="151" y="-34.41" font-family="DejaVu Sans" font-size="11.00">Resolver pedidos</text>
+</g>
+<!-- u&#45;&gt;b -->
+<g id="DG-02_edge7" class="edge">
+<title>u&#45;&gt;b</title>
+<path fill="none" stroke="#5c584e" d="M872.2,-179.77C877.18,-176.61 881.62,-172.7 885,-167.85 903.67,-141.09 907.35,-118.2 885,-94.43 840.62,-47.22 367.49,-64.7 303,-58.43 276.24,-55.82 246.93,-52.13 221.26,-48.61"/>
+</g>
+<!-- c -->
+<g id="DG-02_node4" class="node">
+<title>c</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="401" cy="-115.64" rx="149.4" ry="21.43"/>
+<text text-anchor="middle" x="401" y="-112.84" font-family="DejaVu Sans" font-size="11.00">Configurar pagos / marcar pagado</text>
+</g>
+<!-- u&#45;&gt;c -->
+<g id="DG-02_edge5" class="edge">
+<title>u&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" d="M761.76,-190.73C709.97,-187.96 630.61,-181.71 563,-167.85 525,-160.07 483.3,-146.76 451.72,-135.67"/>
+</g>
+<!-- d -->
+<g id="DG-02_node5" class="node">
+<title>d</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="427" cy="-37.21" rx="111.03" ry="21.43"/>
+<text text-anchor="middle" x="427" y="-34.41" font-family="DejaVu Sans" font-size="11.00">Registrar cambio de gas</text>
+</g>
+<!-- u&#45;&gt;d -->
+<g id="DG-02_edge8" class="edge">
+<title>u&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M872.22,-187.03C896.66,-183.21 921.56,-177.14 929,-167.85 949.41,-142.39 950.85,-118.67 929,-94.43 903.2,-65.79 622.28,-62.89 584,-58.43 561.89,-55.85 538.05,-52.88 515.8,-50.02"/>
+</g>
+<!-- e -->
+<g id="DG-02_node6" class="node">
+<title>e</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="724" cy="-115.64" rx="148.48" ry="21.43"/>
+<text text-anchor="middle" x="724" y="-112.84" font-family="DejaVu Sans" font-size="11.00">Consultar historial y estimaciones</text>
+</g>
+<!-- u&#45;&gt;e -->
+<g id="DG-02_edge6" class="edge">
+<title>u&#45;&gt;e</title>
+<path fill="none" stroke="#5c584e" d="M795.9,-175.56C781.86,-164.05 763.36,-148.89 748.64,-136.83"/>
+</g>
+<!-- f -->
+<g id="DG-02_node7" class="node">
+<title>f</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="731" cy="-37.21" rx="134.2" ry="21.43"/>
+<text text-anchor="middle" x="731" y="-34.41" font-family="DejaVu Sans" font-size="11.00">Navegar Inicio / ajustar avisos</text>
+</g>
+<!-- u&#45;&gt;f -->
+<g id="DG-02_edge9" class="edge">
+<title>u&#45;&gt;f</title>
+<path fill="none" stroke="#5c584e" d="M872.19,-191.84C913.88,-189.77 966.2,-183.93 980,-167.85 1001.25,-143.09 1000.38,-119.92 980,-94.43 962.15,-72.1 899.06,-58 840.86,-49.51"/>
+</g>
+<!-- a&#45;&gt;b -->
+<!-- c&#45;&gt;d -->
+<!-- e&#45;&gt;f -->
+</g>
+</svg>
+</div><p>Actor secundario Android interviene en avisos y permisos, detallado en DG-09.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+u [label=&quot;«actor» Usuario&quot;,shape=plaintext]; subgraph cluster_app {label=&quot;Vértice&quot;;node [shape=ellipse];a [label=&quot;Gestionar proveedores&quot;];b [label=&quot;Resolver pedidos&quot;];c [label=&quot;Configurar pagos / marcar pagado&quot;];d [label=&quot;Registrar cambio de gas&quot;];e [label=&quot;Consultar historial y estimaciones&quot;];f [label=&quot;Navegar Inicio / ajustar avisos&quot;];a -&gt; b [style=invis];c -&gt; d [style=invis];e -&gt; f [style=invis];}u -&gt; a [dir=none];u -&gt; c [dir=none];u -&gt; e [dir=none];u -&gt; b [dir=none];u -&gt; d [dir=none];u -&gt; f [dir=none];
+}</pre></details></section><section id="DG-03"><div class="tag">DG-03 · RF-02, RF-03, RF-04 · v1.0</div><h2>Actividad de pedidos</h2><div class="diagram"><svg width="744pt" height="554pt"
+ viewBox="0.00 0.00 743.70 554.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-03_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 532.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-532.6 722.1,-532.6 722.1,21.6 -21.6,21.6"/>
+<!-- a -->
+<g id="DG-03_node1" class="node">
+<title>a</title>
+<path fill="#f5f0e5" stroke="#857044" d="M478,-511C478,-511 302,-511 302,-511 296,-511 290,-505 290,-499 290,-499 290,-487 290,-487 290,-481 296,-475 302,-475 302,-475 478,-475 478,-475 484,-475 490,-481 490,-487 490,-487 490,-499 490,-499 490,-505 484,-511 478,-511"/>
+<text text-anchor="middle" x="390" y="-490.2" font-family="DejaVu Sans" font-size="11.00">Reparto → pedido el día anterior</text>
+</g>
+<!-- b -->
+<g id="DG-03_node2" class="node">
+<title>b</title>
+<path fill="#f5f0e5" stroke="#857044" d="M463,-438C463,-438 317,-438 317,-438 311,-438 305,-432 305,-426 305,-426 305,-408 305,-408 305,-402 311,-396 317,-396 317,-396 463,-396 463,-396 469,-396 475,-402 475,-408 475,-408 475,-426 475,-426 475,-432 469,-438 463,-438"/>
+<text text-anchor="middle" x="390" y="-420.2" font-family="DejaVu Sans" font-size="11.00">Obtener ocurrencia única</text>
+<text text-anchor="middle" x="390" y="-408.2" font-family="DejaVu Sans" font-size="11.00">proveedor + fecha reparto</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g id="DG-03_edge1" class="edge">
+<title>a&#45;&gt;b</title>
+<path fill="none" stroke="#5c584e" d="M390,-474.84C390,-466.98 390,-457.43 390,-448.42"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="393.5,-448.22 390,-438.22 386.5,-448.22 393.5,-448.22"/>
+</g>
+<!-- c -->
+<g id="DG-03_node3" class="node">
+<title>c</title>
+<path fill="#f5f0e5" stroke="#857044" d="M472.5,-359C472.5,-359 307.5,-359 307.5,-359 301.5,-359 295.5,-353 295.5,-347 295.5,-347 295.5,-329 295.5,-329 295.5,-323 301.5,-317 307.5,-317 307.5,-317 472.5,-317 472.5,-317 478.5,-317 484.5,-323 484.5,-329 484.5,-329 484.5,-347 484.5,-347 484.5,-353 478.5,-359 472.5,-359"/>
+<text text-anchor="middle" x="390" y="-341.2" font-family="DejaVu Sans" font-size="11.00">Planificar 22 / 23 / 00 / 01 / 02</text>
+<text text-anchor="middle" x="390" y="-329.2" font-family="DejaVu Sans" font-size="11.00">Misma ocurrencia</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="DG-03_edge2" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" d="M390,-395.77C390,-387.63 390,-378.08 390,-369.16"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="393.5,-369.1 390,-359.1 386.5,-369.1 393.5,-369.1"/>
+</g>
+<!-- d -->
+<g id="DG-03_node4" class="node">
+<title>d</title>
+<path fill="#f5f0e5" stroke="#857044" d="M378.25,-277.57C378.25,-277.57 256.75,-252.43 256.75,-252.43 250.88,-251.22 250.88,-248.78 256.75,-247.57 256.75,-247.57 378.25,-222.43 378.25,-222.43 384.12,-221.22 395.88,-221.22 401.75,-222.43 401.75,-222.43 523.25,-247.57 523.25,-247.57 529.12,-248.78 529.12,-251.22 523.25,-252.43 523.25,-252.43 401.75,-277.57 401.75,-277.57 395.88,-278.78 384.12,-278.78 378.25,-277.57"/>
+<text text-anchor="middle" x="390" y="-247.2" font-family="DejaVu Sans" font-size="11.00">¿Respuesta o alarma?</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="DG-03_edge3" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M390,-316.62C390,-308.68 390,-299.3 390,-290.16"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="393.5,-290.02 390,-280.02 386.5,-290.02 393.5,-290.02"/>
+</g>
+<!-- e -->
+<g id="DG-03_node5" class="node">
+<title>e</title>
+<path fill="#f5f0e5" stroke="#857044" d="M174,-152C174,-152 12,-152 12,-152 6,-152 0,-146 0,-140 0,-140 0,-122 0,-122 0,-116 6,-110 12,-110 12,-110 174,-110 174,-110 180,-110 186,-116 186,-122 186,-122 186,-140 186,-140 186,-146 180,-152 174,-152"/>
+<text text-anchor="middle" x="93" y="-134.2" font-family="DejaVu Sans" font-size="11.00">Guardar respuesta + historial</text>
+<text text-anchor="middle" x="93" y="-122.2" font-family="DejaVu Sans" font-size="11.00">Cancelar planes restantes</text>
+</g>
+<!-- d&#45;&gt;e -->
+<g id="DG-03_edge4" class="edge">
+<title>d&#45;&gt;e</title>
+<path fill="none" stroke="#5c584e" d="M341.62,-229.94C290.19,-209.68 208.77,-177.6 153.22,-155.72"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="154.43,-152.44 143.85,-152.03 151.87,-158.95 154.43,-152.44"/>
+<text text-anchor="middle" x="292.5" y="-194" font-family="DejaVu Sans" font-size="10.00">respuesta</text>
+</g>
+<!-- f -->
+<g id="DG-03_node6" class="node">
+<title>f</title>
+<path fill="#f5f0e5" stroke="#857044" d="M378.32,-170.26C378.32,-170.26 222.68,-133.74 222.68,-133.74 216.84,-132.37 216.84,-129.63 222.68,-128.26 222.68,-128.26 378.32,-91.74 378.32,-91.74 384.16,-90.37 395.84,-90.37 401.68,-91.74 401.68,-91.74 557.32,-128.26 557.32,-128.26 563.16,-129.63 563.16,-132.37 557.32,-133.74 557.32,-133.74 401.68,-170.26 401.68,-170.26 395.84,-171.63 384.16,-171.63 378.32,-170.26"/>
+<text text-anchor="middle" x="390" y="-134.2" font-family="DejaVu Sans" font-size="11.00">¿Pendiente, revisión vigente</text>
+<text text-anchor="middle" x="390" y="-122.2" font-family="DejaVu Sans" font-size="11.00">y dentro de ventana?</text>
+</g>
+<!-- d&#45;&gt;f -->
+<g id="DG-03_edge5" class="edge">
+<title>d&#45;&gt;f</title>
+<path fill="none" stroke="#5c584e" d="M390,-219.78C390,-208.78 390,-195.92 390,-183.49"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="393.5,-183.2 390,-173.2 386.5,-183.2 393.5,-183.2"/>
+<text text-anchor="middle" x="407.5" y="-194" font-family="DejaVu Sans" font-size="10.00">alarma</text>
+</g>
+<!-- g -->
+<g id="DG-03_node7" class="node">
+<title>g</title>
+<path fill="#f5f0e5" stroke="#857044" d="M688.5,-39C688.5,-39 529.5,-39 529.5,-39 523.5,-39 517.5,-33 517.5,-27 517.5,-27 517.5,-15 517.5,-15 517.5,-9 523.5,-3 529.5,-3 529.5,-3 688.5,-3 688.5,-3 694.5,-3 700.5,-9 700.5,-15 700.5,-15 700.5,-27 700.5,-27 700.5,-33 694.5,-39 688.5,-39"/>
+<text text-anchor="middle" x="609" y="-18.2" font-family="DejaVu Sans" font-size="11.00">Mostrar aviso si hay permiso</text>
+</g>
+<!-- f&#45;&gt;g -->
+<g id="DG-03_edge6" class="edge">
+<title>f&#45;&gt;g</title>
+<path fill="none" stroke="#5c584e" d="M446.4,-102.19C483.35,-83.96 530.95,-60.49 565.09,-43.66"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="566.92,-46.66 574.34,-39.09 563.82,-40.38 566.92,-46.66"/>
+<text text-anchor="middle" x="535.5" y="-63" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- h -->
+<g id="DG-03_node8" class="node">
+<title>h</title>
+<path fill="#f5f0e5" stroke="#857044" d="M470,-42C470,-42 310,-42 310,-42 304,-42 298,-36 298,-30 298,-30 298,-12 298,-12 298,-6 304,0 310,0 310,0 470,0 470,0 476,0 482,-6 482,-12 482,-12 482,-30 482,-30 482,-36 476,-42 470,-42"/>
+<text text-anchor="middle" x="390" y="-24.2" font-family="DejaVu Sans" font-size="11.00">Descartar aviso</text>
+<text text-anchor="middle" x="390" y="-12.2" font-family="DejaVu Sans" font-size="11.00">Conservar estado de negocio</text>
+</g>
+<!-- f&#45;&gt;h -->
+<g id="DG-03_edge7" class="edge">
+<title>f&#45;&gt;h</title>
+<path fill="none" stroke="#5c584e" d="M390,-88.86C390,-76.76 390,-63.73 390,-52.43"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="393.5,-52.2 390,-42.2 386.5,-52.2 393.5,-52.2"/>
+<text text-anchor="middle" x="396.5" y="-63" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+<!-- g&#45;&gt;d -->
+<g id="DG-03_edge8" class="edge">
+<title>g&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M610.93,-39.12C613.39,-69.62 614.03,-133.83 582,-173 556.48,-204.21 516.34,-222.66 479.34,-233.55"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="478.2,-230.23 469.5,-236.29 480.08,-236.98 478.2,-230.23"/>
+<text text-anchor="middle" x="651" y="-128.5" font-family="DejaVu Sans" font-size="10.00">siguiente evento</text>
+</g>
+</g>
+</svg>
+</div><p>Al terminar la ventana, no se repite más. Sin respuesta conserva Pendiente; no se crea Olvidado.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+a [label=&quot;Reparto → pedido el día anterior&quot;];b [label=&quot;Obtener ocurrencia única
+proveedor + fecha reparto&quot;];c [label=&quot;Planificar 22 / 23 / 00 / 01 / 02
+Misma ocurrencia&quot;];d [label=&quot;¿Respuesta o alarma?&quot;,shape=diamond];e [label=&quot;Guardar respuesta + historial
+Cancelar planes restantes&quot;];f [label=&quot;¿Pendiente, revisión vigente
+y dentro de ventana?&quot;,shape=diamond];g [label=&quot;Mostrar aviso si hay permiso&quot;];h [label=&quot;Descartar aviso
+Conservar estado de negocio&quot;];a -&gt; b -&gt; c -&gt; d;d -&gt; e [label=&quot;respuesta&quot;];d -&gt; f [label=&quot;alarma&quot;];f -&gt; g [label=&quot;sí&quot;];f -&gt; h [label=&quot;no&quot;];g -&gt; d [label=&quot;siguiente evento&quot;];
+}</pre></details></section><section id="DG-04"><div class="tag">DG-04 · RF-05, RF-06 · v1.0</div><h2>Actividad de pagos</h2><div class="diagram"><svg width="681pt" height="542pt"
+ viewBox="0.00 0.00 680.70 542.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-04_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 520.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-520.6 659.1,-520.6 659.1,21.6 -21.6,21.6"/>
+<!-- a -->
+<g id="DG-04_node1" class="node">
+<title>a</title>
+<path fill="#f5f0e5" stroke="#857044" d="M415.5,-499C415.5,-499 265.5,-499 265.5,-499 259.5,-499 253.5,-493 253.5,-487 253.5,-487 253.5,-475 253.5,-475 253.5,-469 259.5,-463 265.5,-463 265.5,-463 415.5,-463 415.5,-463 421.5,-463 427.5,-469 427.5,-475 427.5,-475 427.5,-487 427.5,-487 427.5,-493 421.5,-499 415.5,-499"/>
+<text text-anchor="middle" x="340.5" y="-478.2" font-family="DejaVu Sans" font-size="11.00">Servicio + período mensual</text>
+</g>
+<!-- b -->
+<g id="DG-04_node2" class="node">
+<title>b</title>
+<path fill="#f5f0e5" stroke="#857044" d="M409.5,-426C409.5,-426 271.5,-426 271.5,-426 265.5,-426 259.5,-420 259.5,-414 259.5,-414 259.5,-402 259.5,-402 259.5,-396 265.5,-390 271.5,-390 271.5,-390 409.5,-390 409.5,-390 415.5,-390 421.5,-396 421.5,-402 421.5,-402 421.5,-414 421.5,-414 421.5,-420 415.5,-426 409.5,-426"/>
+<text text-anchor="middle" x="340.5" y="-405.2" font-family="DejaVu Sans" font-size="11.00">Obtener ocurrencia única</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g id="DG-04_edge1" class="edge">
+<title>a&#45;&gt;b</title>
+<path fill="none" stroke="#5c584e" d="M340.5,-462.81C340.5,-454.79 340.5,-445.05 340.5,-436.07"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="344,-436.03 340.5,-426.03 337,-436.03 344,-436.03"/>
+</g>
+<!-- c -->
+<g id="DG-04_node3" class="node">
+<title>c</title>
+<path fill="#f5f0e5" stroke="#857044" d="M329.38,-348.49C329.38,-348.49 277.62,-327.51 277.62,-327.51 272.06,-325.25 272.06,-320.75 277.62,-318.49 277.62,-318.49 329.38,-297.51 329.38,-297.51 334.94,-295.25 346.06,-295.25 351.62,-297.51 351.62,-297.51 403.38,-318.49 403.38,-318.49 408.94,-320.75 408.94,-325.25 403.38,-327.51 403.38,-327.51 351.62,-348.49 351.62,-348.49 346.06,-350.75 334.94,-350.75 329.38,-348.49"/>
+<text text-anchor="middle" x="340.5" y="-320.2" font-family="DejaVu Sans" font-size="11.00">¿Pagado?</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="DG-04_edge2" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" d="M340.5,-389.8C340.5,-382.14 340.5,-372.78 340.5,-363.55"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="344,-363.27 340.5,-353.27 337,-363.27 344,-363.27"/>
+</g>
+<!-- d -->
+<g id="DG-04_node4" class="node">
+<title>d</title>
+<path fill="#f5f0e5" stroke="#857044" d="M163,-222C163,-222 12,-222 12,-222 6,-222 0,-216 0,-210 0,-210 0,-198 0,-198 0,-192 6,-186 12,-186 12,-186 163,-186 163,-186 169,-186 175,-192 175,-198 175,-198 175,-210 175,-210 175,-216 169,-222 163,-222"/>
+<text text-anchor="middle" x="87.5" y="-201.2" font-family="DejaVu Sans" font-size="11.00">Cancelar avisos del período</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="DG-04_edge3" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M306.9,-306.46C262.45,-285.91 183.9,-249.58 133.83,-226.43"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="135.07,-223.14 124.53,-222.12 132.13,-229.5 135.07,-223.14"/>
+<text text-anchor="middle" x="242" y="-267" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- e -->
+<g id="DG-04_node5" class="node">
+<title>e</title>
+<path fill="#f5f0e5" stroke="#857044" d="M329.01,-242.55C329.01,-242.55 211.99,-207.45 211.99,-207.45 206.25,-205.72 206.25,-202.28 211.99,-200.55 211.99,-200.55 329.01,-165.45 329.01,-165.45 334.75,-163.72 346.25,-163.72 351.99,-165.45 351.99,-165.45 469.01,-200.55 469.01,-200.55 474.75,-202.28 474.75,-205.72 469.01,-207.45 469.01,-207.45 351.99,-242.55 351.99,-242.55 346.25,-244.28 334.75,-244.28 329.01,-242.55"/>
+<text text-anchor="middle" x="340.5" y="-207.2" font-family="DejaVu Sans" font-size="11.00">¿Horario y frecuencia</text>
+<text text-anchor="middle" x="340.5" y="-195.2" font-family="DejaVu Sans" font-size="11.00">configurados?</text>
+</g>
+<!-- c&#45;&gt;e -->
+<g id="DG-04_edge4" class="edge">
+<title>c&#45;&gt;e</title>
+<path fill="none" stroke="#5c584e" d="M340.5,-292.78C340.5,-281.78 340.5,-268.92 340.5,-256.49"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="344,-256.2 340.5,-246.2 337,-256.2 344,-256.2"/>
+<text text-anchor="middle" x="347" y="-267" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+<!-- f -->
+<g id="DG-04_node6" class="node">
+<title>f</title>
+<path fill="#f5f0e5" stroke="#857044" d="M264,-112C264,-112 99,-112 99,-112 93,-112 87,-106 87,-100 87,-100 87,-88 87,-88 87,-82 93,-76 99,-76 99,-76 264,-76 264,-76 270,-76 276,-82 276,-88 276,-88 276,-100 276,-100 276,-106 270,-112 264,-112"/>
+<text text-anchor="middle" x="181.5" y="-91.2" font-family="DejaVu Sans" font-size="11.00">Mostrar horario por configurar</text>
+</g>
+<!-- e&#45;&gt;f -->
+<g id="DG-04_edge5" class="edge">
+<title>e&#45;&gt;f</title>
+<path fill="none" stroke="#5c584e" d="M298.31,-174.34C272.42,-156.75 239.69,-134.53 215.48,-118.08"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="217.2,-115.02 206.97,-112.3 213.27,-120.81 217.2,-115.02"/>
+<text text-anchor="middle" x="258" y="-136" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+<!-- g -->
+<g id="DG-04_node7" class="node">
+<title>g</title>
+<path fill="#f5f0e5" stroke="#857044" d="M468,-115C468,-115 313,-115 313,-115 307,-115 301,-109 301,-103 301,-103 301,-85 301,-85 301,-79 307,-73 313,-73 313,-73 468,-73 468,-73 474,-73 480,-79 480,-85 480,-85 480,-103 480,-103 480,-109 474,-115 468,-115"/>
+<text text-anchor="middle" x="390.5" y="-97.2" font-family="DejaVu Sans" font-size="11.00">Planificar dentro de ventana</text>
+<text text-anchor="middle" x="390.5" y="-85.2" font-family="DejaVu Sans" font-size="11.00">Toteat 5–10 / Internet 10–15</text>
+</g>
+<!-- e&#45;&gt;g -->
+<g id="DG-04_edge6" class="edge">
+<title>e&#45;&gt;g</title>
+<path fill="none" stroke="#5c584e" d="M357.29,-166.74C363.62,-153.06 370.74,-137.68 376.76,-124.68"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="380.09,-125.82 381.12,-115.27 373.74,-122.87 380.09,-125.82"/>
+<text text-anchor="middle" x="378" y="-136" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- h -->
+<g id="DG-04_node8" class="node">
+<title>h</title>
+<path fill="#f5f0e5" stroke="#857044" d="M542.5,-36C542.5,-36 366.5,-36 366.5,-36 360.5,-36 354.5,-30 354.5,-24 354.5,-24 354.5,-12 354.5,-12 354.5,-6 360.5,0 366.5,0 366.5,0 542.5,0 542.5,0 548.5,0 554.5,-6 554.5,-12 554.5,-12 554.5,-24 554.5,-24 554.5,-30 548.5,-36 542.5,-36"/>
+<text text-anchor="middle" x="454.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00">Revalidar estado al recibir aviso</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="DG-04_edge7" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#5c584e" d="M407.99,-72.78C415.74,-63.82 424.93,-53.19 433.08,-43.76"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="435.74,-46.04 439.64,-36.19 430.45,-41.46 435.74,-46.04"/>
+</g>
+<!-- h&#45;&gt;c -->
+<g id="DG-04_edge8" class="edge">
+<title>h&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" d="M470.97,-36.46C479.16,-46.36 488.21,-59.45 492.5,-73 515.71,-146.3 532.92,-180.59 492.5,-246 471.89,-279.35 431.72,-298.56 397.85,-309.31"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="396.6,-306.03 388.03,-312.26 398.61,-312.74 396.6,-306.03"/>
+<text text-anchor="middle" x="575.5" y="-136" font-family="DejaVu Sans" font-size="10.00">respuesta / nuevo evento</text>
+</g>
+</g>
+</svg>
+</div><p>Pagado no modifica otros meses. El corte reportado de Toteat el 14 no se modela como vencimiento contractual.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+a [label=&quot;Servicio + período mensual&quot;];b [label=&quot;Obtener ocurrencia única&quot;];c [label=&quot;¿Pagado?&quot;,shape=diamond];d [label=&quot;Cancelar avisos del período&quot;];e [label=&quot;¿Horario y frecuencia
+configurados?&quot;,shape=diamond];f [label=&quot;Mostrar horario por configurar&quot;];g [label=&quot;Planificar dentro de ventana
+Toteat 5–10 / Internet 10–15&quot;];h [label=&quot;Revalidar estado al recibir aviso&quot;];a -&gt; b -&gt; c;c -&gt; d [label=&quot;sí&quot;];c -&gt; e [label=&quot;no&quot;];e -&gt; f [label=&quot;no&quot;];e -&gt; g [label=&quot;sí&quot;];g -&gt; h;h -&gt; c [label=&quot;respuesta / nuevo evento&quot;];
+}</pre></details></section><section id="DG-05"><div class="tag">DG-05 · RF-03, RF-04 · v1.0</div><h2>Estados del pedido</h2><div class="diagram"><svg width="603pt" height="203pt"
+ viewBox="0.00 0.00 603.20 202.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-05_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 181.2)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-181.2 581.6,-181.2 581.6,21.6 -21.6,21.6"/>
+<!-- start -->
+<g id="DG-05_node1" class="node">
+<title>start</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="200.5" cy="-157.8" rx="1.8" ry="1.8"/>
+</g>
+<!-- p -->
+<g id="DG-05_node2" class="node">
+<title>p</title>
+<path fill="#f5f0e5" stroke="#857044" d="M227,-119C227,-119 174,-119 174,-119 168,-119 162,-113 162,-107 162,-107 162,-95 162,-95 162,-89 168,-83 174,-83 174,-83 227,-83 227,-83 233,-83 239,-89 239,-95 239,-95 239,-107 239,-107 239,-113 233,-119 227,-119"/>
+<text text-anchor="middle" x="200.5" y="-98.2" font-family="DejaVu Sans" font-size="11.00">Pendiente</text>
+</g>
+<!-- start&#45;&gt;p -->
+<g id="DG-05_edge1" class="edge">
+<title>start&#45;&gt;p</title>
+<path fill="none" stroke="#5c584e" d="M200.5,-155.85C200.5,-152.49 200.5,-140.73 200.5,-129.05"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="204,-129.02 200.5,-119.02 197,-129.02 204,-129.02"/>
+</g>
+<!-- p&#45;&gt;p -->
+<g id="DG-05_edge4" class="edge">
+<title>p&#45;&gt;p</title>
+<path fill="none" stroke="#5c584e" d="M239.25,-107.75C252.91,-107.85 264,-105.61 264,-101 264,-97.62 258.02,-95.51 249.43,-94.67"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="249.39,-91.16 239.25,-94.25 249.1,-98.16 249.39,-91.16"/>
+<text text-anchor="middle" x="317" y="-104" font-family="DejaVu Sans" font-size="10.00">aviso / fin de ventana</text>
+<text text-anchor="middle" x="317" y="-93" font-family="DejaVu Sans" font-size="10.00">sin respuesta</text>
+</g>
+<!-- d -->
+<g id="DG-05_node3" class="node">
+<title>d</title>
+<path fill="#f5f0e5" stroke="#857044" d="M101,-36C101,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 101,0 101,0 107,0 113,-6 113,-12 113,-12 113,-24 113,-24 113,-30 107,-36 101,-36"/>
+<text text-anchor="middle" x="56.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00">Pedido realizado</text>
+</g>
+<!-- p&#45;&gt;d -->
+<g id="DG-05_edge2" class="edge">
+<title>p&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M169.96,-82.82C148.39,-70.69 119.28,-54.31 95.95,-41.19"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="97.43,-38.01 86.99,-36.15 93.99,-44.11 97.43,-38.01"/>
+<text text-anchor="middle" x="161" y="-57" font-family="DejaVu Sans" font-size="10.00">confirmar</text>
+</g>
+<!-- n -->
+<g id="DG-05_node4" class="node">
+<title>n</title>
+<path fill="#f5f0e5" stroke="#857044" d="M393,-36C393,-36 298,-36 298,-36 292,-36 286,-30 286,-24 286,-24 286,-12 286,-12 286,-6 292,0 298,0 298,0 393,0 393,0 399,0 405,-6 405,-12 405,-12 405,-24 405,-24 405,-30 399,-36 393,-36"/>
+<text text-anchor="middle" x="345.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00">No necesito pedir</text>
+</g>
+<!-- p&#45;&gt;n -->
+<g id="DG-05_edge3" class="edge">
+<title>p&#45;&gt;n</title>
+<path fill="none" stroke="#5c584e" d="M231.25,-82.82C252.97,-70.69 282.28,-54.31 305.78,-41.19"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="307.77,-44.09 314.79,-36.15 304.36,-37.97 307.77,-44.09"/>
+<text text-anchor="middle" x="310" y="-57" font-family="DejaVu Sans" font-size="10.00">no necesito</text>
+</g>
+<!-- d&#45;&gt;d -->
+<g id="DG-05_edge5" class="edge">
+<title>d&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M113.25,-25.4C127.41,-24.88 138,-22.41 138,-18 138,-14.72 132.17,-12.52 123.37,-11.39"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="123.49,-7.89 113.25,-10.6 122.95,-14.87 123.49,-7.89"/>
+<text text-anchor="middle" x="203" y="-15.5" font-family="DejaVu Sans" font-size="10.00">acción repetida: sin efecto</text>
+</g>
+<!-- n&#45;&gt;n -->
+<g id="DG-05_edge6" class="edge">
+<title>n&#45;&gt;n</title>
+<path fill="none" stroke="#5c584e" d="M405.12,-25.37C419.41,-24.79 430,-22.34 430,-18 430,-14.78 424.17,-12.6 415.31,-11.45"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="415.36,-7.95 405.12,-10.63 414.8,-14.92 415.36,-7.95"/>
+<text text-anchor="middle" x="495" y="-15.5" font-family="DejaVu Sans" font-size="10.00">acción repetida: sin efecto</text>
+</g>
+</g>
+</svg>
+</div><p>La ventana temporal y el estado comercial son conceptos distintos. No se inventa resolución al finalizar avisos.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+start [shape=point];p [label=&quot;Pendiente&quot;];d [label=&quot;Pedido realizado&quot;];n [label=&quot;No necesito pedir&quot;];start -&gt; p;p -&gt; d [label=&quot;confirmar&quot;];p -&gt; n [label=&quot;no necesito&quot;];p -&gt; p [label=&quot;aviso / fin de ventana
+sin respuesta&quot;];d -&gt; d [label=&quot;acción repetida: sin efecto&quot;];n -&gt; n [label=&quot;acción repetida: sin efecto&quot;];
+}</pre></details></section><section id="DG-06"><div class="tag">DG-06 · RF-05, RF-06 · v1.0</div><h2>Estados del pago</h2><div class="diagram"><svg width="321pt" height="292pt"
+ viewBox="0.00 0.00 320.70 291.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-06_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 270.2)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-270.2 299.1,-270.2 299.1,21.6 -21.6,21.6"/>
+<!-- s -->
+<g id="DG-06_node1" class="node">
+<title>s</title>
+<ellipse fill="#f5f0e5" stroke="#857044" cx="88" cy="-246.8" rx="1.8" ry="1.8"/>
+</g>
+<!-- p -->
+<g id="DG-06_node2" class="node">
+<title>p</title>
+<path fill="#f5f0e5" stroke="#857044" d="M114.5,-208C114.5,-208 61.5,-208 61.5,-208 55.5,-208 49.5,-202 49.5,-196 49.5,-196 49.5,-184 49.5,-184 49.5,-178 55.5,-172 61.5,-172 61.5,-172 114.5,-172 114.5,-172 120.5,-172 126.5,-178 126.5,-184 126.5,-184 126.5,-196 126.5,-196 126.5,-202 120.5,-208 114.5,-208"/>
+<text text-anchor="middle" x="88" y="-187.2" font-family="DejaVu Sans" font-size="11.00">Pendiente</text>
+</g>
+<!-- s&#45;&gt;p -->
+<g id="DG-06_edge1" class="edge">
+<title>s&#45;&gt;p</title>
+<path fill="none" stroke="#5c584e" d="M88,-244.85C88,-241.49 88,-229.73 88,-218.05"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="91.5,-218.02 88,-208.02 84.5,-218.02 91.5,-218.02"/>
+</g>
+<!-- p&#45;&gt;p -->
+<g id="DG-06_edge3" class="edge">
+<title>p&#45;&gt;p</title>
+<path fill="none" stroke="#5c584e" d="M126.75,-196.75C140.41,-196.85 151.5,-194.61 151.5,-190 151.5,-186.62 145.52,-184.51 136.93,-183.67"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="136.89,-180.16 126.75,-183.25 136.6,-187.16 136.89,-180.16"/>
+<text text-anchor="middle" x="214.5" y="-187.5" font-family="DejaVu Sans" font-size="10.00">aviso / ventana finalizada</text>
+</g>
+<!-- q -->
+<g id="DG-06_node3" class="node">
+<title>q</title>
+<path fill="#f5f0e5" stroke="#857044" d="M107,-125C107,-125 69,-125 69,-125 63,-125 57,-119 57,-113 57,-113 57,-101 57,-101 57,-95 63,-89 69,-89 69,-89 107,-89 107,-89 113,-89 119,-95 119,-101 119,-101 119,-113 119,-113 119,-119 113,-125 107,-125"/>
+<text text-anchor="middle" x="88" y="-104.2" font-family="DejaVu Sans" font-size="11.00">Pagado</text>
+</g>
+<!-- p&#45;&gt;q -->
+<g id="DG-06_edge2" class="edge">
+<title>p&#45;&gt;q</title>
+<path fill="none" stroke="#5c584e" d="M88,-171.82C88,-161.19 88,-147.31 88,-135.2"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="91.5,-135.15 88,-125.15 84.5,-135.15 91.5,-135.15"/>
+<text text-anchor="middle" x="149" y="-146" font-family="DejaVu Sans" font-size="10.00">marcar pagado este mes</text>
+</g>
+<!-- q&#45;&gt;q -->
+<g id="DG-06_edge4" class="edge">
+<title>q&#45;&gt;q</title>
+<path fill="none" stroke="#5c584e" d="M119.1,-114.41C132.51,-115.02 144,-112.55 144,-107 144,-102.93 137.81,-100.51 129.2,-99.76"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="129.15,-96.26 119.1,-99.59 129.04,-103.26 129.15,-96.26"/>
+<text text-anchor="middle" x="209" y="-104.5" font-family="DejaVu Sans" font-size="10.00">acción repetida: sin efecto</text>
+</g>
+<!-- n -->
+<g id="DG-06_node4" class="node">
+<title>n</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="170,-42 0,-42 0,0 176,0 176,-36 170,-42"/>
+<polyline fill="none" stroke="#857044" points="170,-42 170,-36 "/>
+<polyline fill="none" stroke="#857044" points="176,-36 170,-36 "/>
+<text text-anchor="middle" x="88" y="-24.2" font-family="DejaVu Sans" font-size="11.00">Mes siguiente:</text>
+<text text-anchor="middle" x="88" y="-12.2" font-family="DejaVu Sans" font-size="11.00">nueva ocurrencia Pendiente</text>
+</g>
+<!-- q&#45;&gt;n -->
+<g id="DG-06_edge5" class="edge">
+<title>q&#45;&gt;n</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M88,-88.6C88,-78.11 88,-64.48 88,-52.28"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="91.5,-52.04 88,-42.04 84.5,-52.04 91.5,-52.04"/>
+<text text-anchor="middle" x="130.5" y="-63" font-family="DejaVu Sans" font-size="10.00">no hereda estado</text>
+</g>
+</g>
+</svg>
+</div><p>Configuración incompleta es estado de programación, no un tercer estado de pago.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+s [shape=point];p [label=&quot;Pendiente&quot;];q [label=&quot;Pagado&quot;];s -&gt; p;p -&gt; q [label=&quot;marcar pagado este mes&quot;];p -&gt; p [label=&quot;aviso / ventana finalizada&quot;];q -&gt; q [label=&quot;acción repetida: sin efecto&quot;];n [label=&quot;Mes siguiente:
+nueva ocurrencia Pendiente&quot;,shape=note];q -&gt; n [style=dashed,label=&quot;no hereda estado&quot;];
+}</pre></details></section><section id="DG-07"><div class="tag">DG-07 · RF-01 a RF-12, RNF-05 · v1.0</div><h2>Clases y contratos de dominio</h2><div class="diagram"><svg width="1563pt" height="254pt"
+ viewBox="0.00 0.00 1562.70 254.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-07_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 232.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-232.6 1541.1,-232.6 1541.1,21.6 -21.6,21.6"/>
+<!-- o -->
+<g id="DG-07_node1" class="node">
+<title>o</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="43.5,-174.5 43.5,-210.5 344.5,-210.5 344.5,-174.5 43.5,-174.5"/>
+<text text-anchor="middle" x="116.5" y="-189.7" font-family="DejaVu Sans" font-size="11.00">ResolveOrderUseCase</text>
+<polyline fill="none" stroke="#857044" points="189.5,-174.5 189.5,-210.5 "/>
+<text text-anchor="middle" x="267" y="-189.7" font-family="DejaVu Sans" font-size="11.00">+ execute(id, response)</text>
+</g>
+<!-- r -->
+<g id="DG-07_node5" class="node">
+<title>r</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="0,-87.5 0,-123.5 388,-123.5 388,-87.5 0,-87.5"/>
+<text text-anchor="middle" x="89.5" y="-102.7" font-family="DejaVu Sans" font-size="11.00">«interface» OrderRepository</text>
+<polyline fill="none" stroke="#857044" points="179,-87.5 179,-123.5 "/>
+<text text-anchor="middle" x="283.5" y="-102.7" font-family="DejaVu Sans" font-size="11.00">+ resolveAndQueueCancellation()</text>
+</g>
+<!-- o&#45;&gt;r -->
+<g id="DG-07_edge1" class="edge">
+<title>o&#45;&gt;r</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M194,-174.3C194,-162.66 194,-147.05 194,-133.74"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="197.5,-133.68 194,-123.68 190.5,-133.68 197.5,-133.68"/>
+<text text-anchor="middle" x="203" y="-148" font-family="DejaVu Sans" font-size="10.00">usa</text>
+</g>
+<!-- p -->
+<g id="DG-07_node2" class="node">
+<title>p</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="487,-174.5 487,-210.5 753,-210.5 753,-174.5 487,-174.5"/>
+<text text-anchor="middle" x="571" y="-189.7" font-family="DejaVu Sans" font-size="11.00">MarkPaymentPaidUseCase</text>
+<polyline fill="none" stroke="#857044" points="655,-174.5 655,-210.5 "/>
+<text text-anchor="middle" x="704" y="-189.7" font-family="DejaVu Sans" font-size="11.00">+ execute(id)</text>
+</g>
+<!-- s -->
+<g id="DG-07_node6" class="node">
+<title>s</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="412.5,-87.5 412.5,-123.5 827.5,-123.5 827.5,-87.5 412.5,-87.5"/>
+<text text-anchor="middle" x="510.5" y="-102.7" font-family="DejaVu Sans" font-size="11.00">«interface» PaymentRepository</text>
+<polyline fill="none" stroke="#857044" points="608.5,-87.5 608.5,-123.5 "/>
+<text text-anchor="middle" x="718" y="-102.7" font-family="DejaVu Sans" font-size="11.00">+ markPaidAndQueueCancellation()</text>
+</g>
+<!-- p&#45;&gt;s -->
+<g id="DG-07_edge2" class="edge">
+<title>p&#45;&gt;s</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M620,-174.3C620,-162.66 620,-147.05 620,-133.74"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="623.5,-133.68 620,-123.68 616.5,-133.68 623.5,-133.68"/>
+<text text-anchor="middle" x="629" y="-148" font-family="DejaVu Sans" font-size="10.00">usa</text>
+</g>
+<!-- g -->
+<g id="DG-07_node3" class="node">
+<title>g</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="858.5,-174.5 858.5,-210.5 1163.5,-210.5 1163.5,-174.5 858.5,-174.5"/>
+<text text-anchor="middle" x="948" y="-189.7" font-family="DejaVu Sans" font-size="11.00">RegisterGasChangeUseCase</text>
+<polyline fill="none" stroke="#857044" points="1037.5,-174.5 1037.5,-210.5 "/>
+<text text-anchor="middle" x="1100.5" y="-189.7" font-family="DejaVu Sans" font-size="11.00">+ execute(instant)</text>
+</g>
+<!-- t -->
+<g id="DG-07_node7" class="node">
+<title>t</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="852,-84.5 852,-126.5 1170,-126.5 1170,-84.5 852,-84.5"/>
+<text text-anchor="middle" x="936.5" y="-102.7" font-family="DejaVu Sans" font-size="11.00">«interface» GasRepository</text>
+<polyline fill="none" stroke="#857044" points="1021,-84.5 1021,-126.5 "/>
+<text text-anchor="start" x="1032" y="-108.7" font-family="DejaVu Sans" font-size="11.00">+ replaceActiveCycle()</text>
+<text text-anchor="start" x="1032" y="-96.7" font-family="DejaVu Sans" font-size="11.00">+ observeCycles()</text>
+</g>
+<!-- g&#45;&gt;t -->
+<g id="DG-07_edge3" class="edge">
+<title>g&#45;&gt;t</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M1011,-174.3C1011,-163.54 1011,-149.37 1011,-136.77"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="1014.5,-136.66 1011,-126.66 1007.5,-136.66 1014.5,-136.66"/>
+<text text-anchor="middle" x="1020" y="-148" font-family="DejaVu Sans" font-size="10.00">usa</text>
+</g>
+<!-- e -->
+<g id="DG-07_node4" class="node">
+<title>e</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="1194.5,-87.5 1194.5,-123.5 1519.5,-123.5 1519.5,-87.5 1194.5,-87.5"/>
+<text text-anchor="middle" x="1264.5" y="-102.7" font-family="DejaVu Sans" font-size="11.00">EstimateGasUseCase</text>
+<polyline fill="none" stroke="#857044" points="1334.5,-87.5 1334.5,-123.5 "/>
+<text text-anchor="middle" x="1427" y="-102.7" font-family="DejaVu Sans" font-size="11.00">+ execute(cycles): Estimate?</text>
+</g>
+<!-- c -->
+<g id="DG-07_node10" class="node">
+<title>c</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="1136,-0.5 1136,-36.5 1368,-36.5 1368,-0.5 1136,-0.5"/>
+<text text-anchor="middle" x="1173" y="-15.7" font-family="DejaVu Sans" font-size="11.00">GasCycle</text>
+<polyline fill="none" stroke="#857044" points="1210,-0.5 1210,-36.5 "/>
+<text text-anchor="middle" x="1289" y="-15.7" font-family="DejaVu Sans" font-size="11.00">id, installedAt, endedAt?</text>
+</g>
+<!-- e&#45;&gt;c -->
+<g id="DG-07_edge4" class="edge">
+<title>e&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M1335.75,-87.3C1320.1,-74.63 1298.61,-57.23 1281.32,-43.24"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="1283.19,-40.25 1273.22,-36.68 1278.79,-45.69 1283.19,-40.25"/>
+<text text-anchor="middle" x="1340.5" y="-58" font-family="DejaVu Sans" font-size="10.00">calcula sobre</text>
+</g>
+<!-- m -->
+<g id="DG-07_node8" class="node">
+<title>m</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="59.5,-0.5 59.5,-36.5 328.5,-36.5 328.5,-0.5 59.5,-0.5"/>
+<text text-anchor="middle" x="118" y="-15.7" font-family="DejaVu Sans" font-size="11.00">OrderOccurrence</text>
+<polyline fill="none" stroke="#857044" points="176.5,-0.5 176.5,-36.5 "/>
+<text text-anchor="middle" x="252.5" y="-15.7" font-family="DejaVu Sans" font-size="11.00">id, deliveryDate, status</text>
+</g>
+<!-- r&#45;&gt;m -->
+<g id="DG-07_edge5" class="edge">
+<title>r&#45;&gt;m</title>
+<path fill="none" stroke="#5c584e" d="M194,-87.3C194,-75.66 194,-60.05 194,-46.74"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="197.5,-46.68 194,-36.68 190.5,-46.68 197.5,-46.68"/>
+<text text-anchor="middle" x="215.5" y="-58" font-family="DejaVu Sans" font-size="10.00">gestiona</text>
+</g>
+<!-- n -->
+<g id="DG-07_node9" class="node">
+<title>n</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="495,-0.5 495,-36.5 745,-36.5 745,-0.5 495,-0.5"/>
+<text text-anchor="middle" x="562" y="-15.7" font-family="DejaVu Sans" font-size="11.00">PaymentOccurrence</text>
+<polyline fill="none" stroke="#857044" points="629,-0.5 629,-36.5 "/>
+<text text-anchor="middle" x="687" y="-15.7" font-family="DejaVu Sans" font-size="11.00">id, period, status</text>
+</g>
+<!-- s&#45;&gt;n -->
+<g id="DG-07_edge6" class="edge">
+<title>s&#45;&gt;n</title>
+<path fill="none" stroke="#5c584e" d="M620,-87.3C620,-75.66 620,-60.05 620,-46.74"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="623.5,-46.68 620,-36.68 616.5,-46.68 623.5,-46.68"/>
+<text text-anchor="middle" x="641.5" y="-58" font-family="DejaVu Sans" font-size="10.00">gestiona</text>
+</g>
+<!-- t&#45;&gt;c -->
+<g id="DG-07_edge7" class="edge">
+<title>t&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" d="M1067.81,-84.46C1105.91,-71.03 1155.93,-53.38 1194.23,-39.87"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="1195.44,-43.16 1203.7,-36.53 1193.11,-36.56 1195.44,-43.16"/>
+<text text-anchor="middle" x="1167.5" y="-58" font-family="DejaVu Sans" font-size="10.00">gestiona</text>
+</g>
+</g>
+</svg>
+</div><p>Diagrama de responsabilidades, no esquema Room. Implementaciones de interfaces pertenecen a datos.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+node [shape=record,style=filled];o [label=&quot;ResolveOrderUseCase|+ execute(id, response)&quot;];p [label=&quot;MarkPaymentPaidUseCase|+ execute(id)&quot;];g [label=&quot;RegisterGasChangeUseCase|+ execute(instant)&quot;];e [label=&quot;EstimateGasUseCase|+ execute(cycles): Estimate?&quot;];r [label=&quot;«interface» OrderRepository|+ resolveAndQueueCancellation()&quot;];s [label=&quot;«interface» PaymentRepository|+ markPaidAndQueueCancellation()&quot;];t [label=&quot;«interface» GasRepository|+ replaceActiveCycle()\l+ observeCycles()\l&quot;];m [label=&quot;OrderOccurrence|id, deliveryDate, status&quot;];n [label=&quot;PaymentOccurrence|id, period, status&quot;];c [label=&quot;GasCycle|id, installedAt, endedAt?&quot;];o -&gt; r [style=dashed,label=&quot;usa&quot;];p -&gt; s [style=dashed,label=&quot;usa&quot;];g -&gt; t [style=dashed,label=&quot;usa&quot;];e -&gt; c [style=dashed,label=&quot;calcula sobre&quot;];r -&gt; m [label=&quot;gestiona&quot;];s -&gt; n [label=&quot;gestiona&quot;];t -&gt; c [label=&quot;gestiona&quot;];
+}</pre></details></section><section id="DG-08"><div class="tag">DG-08 · RNF-02, RF-07, RF-10 · v1.0</div><h2>Entidad-relación</h2><div class="diagram"><svg width="1209pt" height="302pt"
+ viewBox="0.00 0.00 1208.70 302.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-08_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 280.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-280.6 1187.1,-280.6 1187.1,21.6 -21.6,21.6"/>
+<!-- s -->
+<g id="DG-08_node1" class="node">
+<title>s</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="334,-216.5 334,-258.5 547,-258.5 547,-216.5 334,-216.5"/>
+<text text-anchor="middle" x="367.5" y="-234.7" font-family="DejaVu Sans" font-size="11.00">Supplier</text>
+<polyline fill="none" stroke="#857044" points="401,-216.5 401,-258.5 "/>
+<text text-anchor="start" x="412" y="-240.7" font-family="DejaVu Sans" font-size="11.00">PK id</text>
+<text text-anchor="start" x="412" y="-228.7" font-family="DejaVu Sans" font-size="11.00">name, active, revision</text>
+</g>
+<!-- d -->
+<g id="DG-08_node2" class="node">
+<title>d</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="352,-114.5 352,-156.5 597,-156.5 597,-114.5 352,-114.5"/>
+<text text-anchor="middle" x="419" y="-132.7" font-family="DejaVu Sans" font-size="11.00">SupplierDeliveryDay</text>
+<polyline fill="none" stroke="#857044" points="486,-114.5 486,-156.5 "/>
+<text text-anchor="start" x="497" y="-138.7" font-family="DejaVu Sans" font-size="11.00">PK/FK supplierId</text>
+<text text-anchor="start" x="497" y="-126.7" font-family="DejaVu Sans" font-size="11.00">PK weekday</text>
+</g>
+<!-- s&#45;&gt;d -->
+<g id="DG-08_edge1" class="edge">
+<title>s&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M447.38,-216.26C452.27,-201.9 458.9,-182.37 464.39,-166.24"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="467.72,-167.3 467.63,-156.71 461.1,-165.05 467.72,-167.3"/>
+<text text-anchor="middle" x="475" y="-190" font-family="DejaVu Sans" font-size="10.00">1 a 0..7</text>
+</g>
+<!-- o -->
+<g id="DG-08_node3" class="node">
+<title>o</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="0,-102.5 0,-168.5 327,-168.5 327,-102.5 0,-102.5"/>
+<text text-anchor="middle" x="58.5" y="-132.7" font-family="DejaVu Sans" font-size="11.00">OrderOccurrence</text>
+<polyline fill="none" stroke="#857044" points="117,-102.5 117,-168.5 "/>
+<text text-anchor="start" x="128" y="-150.7" font-family="DejaVu Sans" font-size="11.00">PK id</text>
+<text text-anchor="start" x="128" y="-138.7" font-family="DejaVu Sans" font-size="11.00">FK supplierId</text>
+<text text-anchor="start" x="128" y="-126.7" font-family="DejaVu Sans" font-size="11.00">UNIQUE supplierId + deliveryDate</text>
+<text text-anchor="start" x="128" y="-114.7" font-family="DejaVu Sans" font-size="11.00">status, nameSnapshot</text>
+</g>
+<!-- s&#45;&gt;o -->
+<g id="DG-08_edge2" class="edge">
+<title>s&#45;&gt;o</title>
+<path fill="none" stroke="#5c584e" d="M384.78,-216.38C349.6,-203.68 303.17,-186.92 261.93,-172.03"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="262.99,-168.7 252.39,-168.59 260.61,-175.28 262.99,-168.7"/>
+<text text-anchor="middle" x="346.5" y="-190" font-family="DejaVu Sans" font-size="10.00">1 a 0..N</text>
+</g>
+<!-- r -->
+<g id="DG-08_node7" class="node">
+<title>r</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="636,-0.5 636,-54.5 971,-54.5 971,-0.5 636,-0.5"/>
+<text text-anchor="middle" x="685" y="-24.7" font-family="DejaVu Sans" font-size="11.00">ReminderPlan</text>
+<polyline fill="none" stroke="#857044" points="734,-0.5 734,-54.5 "/>
+<text text-anchor="start" x="745" y="-36.7" font-family="DejaVu Sans" font-size="11.00">PK id</text>
+<text text-anchor="start" x="745" y="-24.7" font-family="DejaVu Sans" font-size="11.00">FK orderId? / paymentId? / gasCycleId?</text>
+<text text-anchor="start" x="745" y="-12.7" font-family="DejaVu Sans" font-size="11.00">fireAt, revision, syncState</text>
+</g>
+<!-- o&#45;&gt;r -->
+<g id="DG-08_edge4" class="edge">
+<title>o&#45;&gt;r</title>
+<path fill="none" stroke="#5c584e" d="M327.34,-103.53C331.43,-102.98 335.49,-102.47 339.5,-102 489.77,-84.22 532.4,-119.51 679.5,-84 702.46,-78.46 726.44,-68.76 747.12,-59"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="748.89,-62.03 756.38,-54.53 745.85,-55.73 748.89,-62.03"/>
+<text text-anchor="middle" x="730.5" y="-76" font-family="DejaVu Sans" font-size="10.00">1 a 0..N</text>
+</g>
+<!-- h -->
+<g id="DG-08_node8" class="node">
+<title>h</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="358,-0.5 358,-54.5 611,-54.5 611,-0.5 358,-0.5"/>
+<text text-anchor="middle" x="405" y="-24.7" font-family="DejaVu Sans" font-size="11.00">HistoryEvent</text>
+<polyline fill="none" stroke="#857044" points="452,-0.5 452,-54.5 "/>
+<text text-anchor="start" x="463" y="-36.7" font-family="DejaVu Sans" font-size="11.00">PK id</text>
+<text text-anchor="start" x="463" y="-24.7" font-family="DejaVu Sans" font-size="11.00">type, sourceId, snapshot</text>
+<text text-anchor="start" x="463" y="-12.7" font-family="DejaVu Sans" font-size="11.00">occurredAt</text>
+</g>
+<!-- o&#45;&gt;h -->
+<g id="DG-08_edge7" class="edge">
+<title>o&#45;&gt;h</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M260.68,-102.41C303.74,-88.19 354.03,-71.58 396.03,-57.72"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="397.28,-60.99 405.68,-54.53 395.09,-54.34 397.28,-60.99"/>
+<text text-anchor="middle" x="377" y="-76" font-family="DejaVu Sans" font-size="10.00">evento lógico</text>
+</g>
+<!-- v -->
+<g id="DG-08_node4" class="node">
+<title>v</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="658,-216.5 658,-258.5 891,-258.5 891,-216.5 658,-216.5"/>
+<text text-anchor="middle" x="689.5" y="-234.7" font-family="DejaVu Sans" font-size="11.00">Service</text>
+<polyline fill="none" stroke="#857044" points="721,-216.5 721,-258.5 "/>
+<text text-anchor="start" x="732" y="-240.7" font-family="DejaVu Sans" font-size="11.00">PK id</text>
+<text text-anchor="start" x="732" y="-228.7" font-family="DejaVu Sans" font-size="11.00">window, time?, frequency?</text>
+</g>
+<!-- p -->
+<g id="DG-08_node5" class="node">
+<title>p</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="622.5,-102.5 622.5,-168.5 926.5,-168.5 926.5,-102.5 622.5,-102.5"/>
+<text text-anchor="middle" x="689.5" y="-132.7" font-family="DejaVu Sans" font-size="11.00">PaymentOccurrence</text>
+<polyline fill="none" stroke="#857044" points="756.5,-102.5 756.5,-168.5 "/>
+<text text-anchor="start" x="767.5" y="-150.7" font-family="DejaVu Sans" font-size="11.00">PK id</text>
+<text text-anchor="start" x="767.5" y="-138.7" font-family="DejaVu Sans" font-size="11.00">FK serviceId</text>
+<text text-anchor="start" x="767.5" y="-126.7" font-family="DejaVu Sans" font-size="11.00">UNIQUE serviceId + period</text>
+<text text-anchor="start" x="767.5" y="-114.7" font-family="DejaVu Sans" font-size="11.00">status</text>
+</g>
+<!-- v&#45;&gt;p -->
+<g id="DG-08_edge3" class="edge">
+<title>v&#45;&gt;p</title>
+<path fill="none" stroke="#5c584e" d="M774.5,-216.26C774.5,-205.46 774.5,-191.73 774.5,-178.73"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="778,-178.52 774.5,-168.52 771,-178.52 778,-178.52"/>
+<text text-anchor="middle" x="793.5" y="-190" font-family="DejaVu Sans" font-size="10.00">1 a 0..N</text>
+</g>
+<!-- p&#45;&gt;r -->
+<g id="DG-08_edge5" class="edge">
+<title>p&#45;&gt;r</title>
+<path fill="none" stroke="#5c584e" d="M783.28,-102.41C786.54,-90.51 790.25,-76.93 793.6,-64.69"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="797.05,-65.36 796.31,-54.79 790.29,-63.51 797.05,-65.36"/>
+<text text-anchor="middle" x="809.5" y="-76" font-family="DejaVu Sans" font-size="10.00">1 a 0..N</text>
+</g>
+<!-- p&#45;&gt;h -->
+<g id="DG-08_edge8" class="edge">
+<title>p&#45;&gt;h</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M664.08,-102.43C646.05,-96.64 627.67,-90.4 610.5,-84 590.39,-76.5 568.88,-67.43 549.43,-58.82"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="550.62,-55.52 540.06,-54.64 547.77,-61.91 550.62,-55.52"/>
+<text text-anchor="middle" x="644" y="-76" font-family="DejaVu Sans" font-size="10.00">evento lógico</text>
+</g>
+<!-- g -->
+<g id="DG-08_node6" class="node">
+<title>g</title>
+<polygon fill="#f5f0e5" stroke="#857044" points="951.5,-108.5 951.5,-162.5 1165.5,-162.5 1165.5,-108.5 951.5,-108.5"/>
+<text text-anchor="middle" x="988.5" y="-132.7" font-family="DejaVu Sans" font-size="11.00">GasCycle</text>
+<polyline fill="none" stroke="#857044" points="1025.5,-108.5 1025.5,-162.5 "/>
+<text text-anchor="start" x="1036.5" y="-144.7" font-family="DejaVu Sans" font-size="11.00">PK id</text>
+<text text-anchor="start" x="1036.5" y="-132.7" font-family="DejaVu Sans" font-size="11.00">installedAt, endedAt?</text>
+<text text-anchor="start" x="1036.5" y="-120.7" font-family="DejaVu Sans" font-size="11.00">capacityKg = 45</text>
+</g>
+<!-- g&#45;&gt;r -->
+<g id="DG-08_edge6" class="edge">
+<title>g&#45;&gt;r</title>
+<path fill="none" stroke="#5c584e" d="M1035.22,-108.42C1022.8,-95.99 1006.57,-81.92 989.5,-73 978.59,-67.3 966.93,-62.31 954.98,-57.96"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="955.93,-54.59 945.34,-54.6 953.63,-61.2 955.93,-54.59"/>
+<text text-anchor="middle" x="1025.5" y="-76" font-family="DejaVu Sans" font-size="10.00">1 a 0..N</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="DG-08_edge9" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M977.66,-108.46C935.43,-95.84 882.64,-81.59 834.5,-73 741.84,-56.47 716.74,-67.83 623.5,-55 622.75,-54.9 621.99,-54.79 621.24,-54.69"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="621.7,-51.22 611.3,-53.23 620.69,-58.14 621.7,-51.22"/>
+<text text-anchor="middle" x="917" y="-76" font-family="DejaVu Sans" font-size="10.00">evento lógico</text>
+</g>
+</g>
+</svg>
+</div><p>Cada plan tiene exactamente una FK de origen. HistoryEvent usa referencia lógica validada. GasSettings es singleton independiente; ver datos.md para campos y restricciones.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+node [shape=record,style=filled];s [label=&quot;Supplier|PK id\lname, active, revision\l&quot;];d [label=&quot;SupplierDeliveryDay|PK/FK supplierId\lPK weekday\l&quot;];o [label=&quot;OrderOccurrence|PK id\lFK supplierId\lUNIQUE supplierId + deliveryDate\lstatus, nameSnapshot\l&quot;];v [label=&quot;Service|PK id\lwindow, time?, frequency?\l&quot;];p [label=&quot;PaymentOccurrence|PK id\lFK serviceId\lUNIQUE serviceId + period\lstatus\l&quot;];g [label=&quot;GasCycle|PK id\linstalledAt, endedAt?\lcapacityKg = 45\l&quot;];r [label=&quot;ReminderPlan|PK id\lFK orderId? / paymentId? / gasCycleId?\lfireAt, revision, syncState\l&quot;];h [label=&quot;HistoryEvent|PK id\ltype, sourceId, snapshot\loccurredAt\l&quot;];s -&gt; d [label=&quot;1 a 0..7&quot;];s -&gt; o [label=&quot;1 a 0..N&quot;];v -&gt; p [label=&quot;1 a 0..N&quot;];o -&gt; r [label=&quot;1 a 0..N&quot;];p -&gt; r [label=&quot;1 a 0..N&quot;];g -&gt; r [label=&quot;1 a 0..N&quot;];o -&gt; h [style=dashed,label=&quot;evento lógico&quot;];p -&gt; h [style=dashed,label=&quot;evento lógico&quot;];g -&gt; h [style=dashed,label=&quot;evento lógico&quot;];
+}</pre></details></section><section id="DG-09"><div class="tag">DG-09 · RF-03, RF-04, RNF-02 · v1.0</div><h2>Secuencia de resolución y alarma tardía</h2><div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 710" role="img" aria-label="Secuencia de resolución y avisos"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#857044"/></marker></defs><rect width="1000" height="710" fill="white"/><rect x="10" y="15" width="220" height="45" rx="8" fill="#F5F0E5" stroke="#857044"/><text x="120" y="43" text-anchor="middle" font-family="sans-serif" font-size="15">Usuario / Android</text><path d="M120,60 V680" stroke="#aaa" stroke-dasharray="5 5"/><rect x="255" y="15" width="220" height="45" rx="8" fill="#F5F0E5" stroke="#857044"/><text x="365" y="43" text-anchor="middle" font-family="sans-serif" font-size="15">Caso de uso</text><path d="M365,60 V680" stroke="#aaa" stroke-dasharray="5 5"/><rect x="500" y="15" width="220" height="45" rx="8" fill="#F5F0E5" stroke="#857044"/><text x="610" y="43" text-anchor="middle" font-family="sans-serif" font-size="15">Room</text><path d="M610,60 V680" stroke="#aaa" stroke-dasharray="5 5"/><rect x="745" y="15" width="220" height="45" rx="8" fill="#F5F0E5" stroke="#857044"/><text x="855" y="43" text-anchor="middle" font-family="sans-serif" font-size="15">Conciliador / OS</text><path d="M855,60 V680" stroke="#aaa" stroke-dasharray="5 5"/><line x1="120" y1="110" x2="365" y2="110" stroke="#857044" marker-end="url(#arrow)"/><text x="242.5" y="98" text-anchor="middle" font-family="sans-serif" font-size="14">1. Resolver ocurrencia por ID</text><line x1="365" y1="175" x2="610" y2="175" stroke="#857044" marker-end="url(#arrow)"/><text x="487.5" y="163" text-anchor="middle" font-family="sans-serif" font-size="14">2. Transacción: estado + historial + cancelación</text><line x1="610" y1="240" x2="365" y2="240" stroke="#857044" marker-end="url(#arrow)"/><text x="487.5" y="228" text-anchor="middle" font-family="sans-serif" font-size="14">3. Confirmar commit</text><line x1="365" y1="305" x2="855" y2="305" stroke="#857044" marker-end="url(#arrow)"/><text x="610.0" y="293" text-anchor="middle" font-family="sans-serif" font-size="14">4. Conciliar efectos pendientes</text><line x1="855" y1="370" x2="610" y2="370" stroke="#857044" marker-end="url(#arrow)"/><text x="732.5" y="358" text-anchor="middle" font-family="sans-serif" font-size="14">5. Leer plan y estado actual</text><line x1="855" y1="435" x2="120" y2="435" stroke="#857044" marker-end="url(#arrow)"/><text x="487.5" y="423" text-anchor="middle" font-family="sans-serif" font-size="14">6. Cancelar avisos restantes</text><line x1="120" y1="510" x2="365" y2="510" stroke="#857044" marker-end="url(#arrow)"/><text x="242.5" y="498" text-anchor="middle" font-family="sans-serif" font-size="14">7. Si llega alarma antigua: validar ID / revisión</text><line x1="365" y1="575" x2="610" y2="575" stroke="#857044" marker-end="url(#arrow)"/><text x="487.5" y="563" text-anchor="middle" font-family="sans-serif" font-size="14">8. Consultar estado persistido</text><rect x="170" y="620" width="660" height="55" rx="8" fill="#F5F0E5"/><text x="500" y="643" text-anchor="middle" font-family="sans-serif" font-size="14">Resuelto / revisión vieja: descartar. Pendiente y vigente: notificar.</text><text x="500" y="663" text-anchor="middle" font-family="sans-serif" font-size="14">Una caída entre commit y cancelación no revierte la respuesta.</text></svg></div><p>Fuente SVG editable; orden de arriba hacia abajo. Las respuestas de UI y notificación comparten caso de uso.</p><details><summary>Fuente editable</summary><pre>&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1000 710&quot; role=&quot;img&quot; aria-label=&quot;Secuencia de resolución y avisos&quot;&gt;&lt;defs&gt;&lt;marker id=&quot;arrow&quot; markerWidth=&quot;8&quot; markerHeight=&quot;8&quot; refX=&quot;7&quot; refY=&quot;4&quot; orient=&quot;auto&quot;&gt;&lt;path d=&quot;M0,0 L8,4 L0,8&quot; fill=&quot;#857044&quot;/&gt;&lt;/marker&gt;&lt;/defs&gt;&lt;rect width=&quot;1000&quot; height=&quot;710&quot; fill=&quot;white&quot;/&gt;&lt;rect x=&quot;10&quot; y=&quot;15&quot; width=&quot;220&quot; height=&quot;45&quot; rx=&quot;8&quot; fill=&quot;#F5F0E5&quot; stroke=&quot;#857044&quot;/&gt;&lt;text x=&quot;120&quot; y=&quot;43&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;15&quot;&gt;Usuario / Android&lt;/text&gt;&lt;path d=&quot;M120,60 V680&quot; stroke=&quot;#aaa&quot; stroke-dasharray=&quot;5 5&quot;/&gt;&lt;rect x=&quot;255&quot; y=&quot;15&quot; width=&quot;220&quot; height=&quot;45&quot; rx=&quot;8&quot; fill=&quot;#F5F0E5&quot; stroke=&quot;#857044&quot;/&gt;&lt;text x=&quot;365&quot; y=&quot;43&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;15&quot;&gt;Caso de uso&lt;/text&gt;&lt;path d=&quot;M365,60 V680&quot; stroke=&quot;#aaa&quot; stroke-dasharray=&quot;5 5&quot;/&gt;&lt;rect x=&quot;500&quot; y=&quot;15&quot; width=&quot;220&quot; height=&quot;45&quot; rx=&quot;8&quot; fill=&quot;#F5F0E5&quot; stroke=&quot;#857044&quot;/&gt;&lt;text x=&quot;610&quot; y=&quot;43&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;15&quot;&gt;Room&lt;/text&gt;&lt;path d=&quot;M610,60 V680&quot; stroke=&quot;#aaa&quot; stroke-dasharray=&quot;5 5&quot;/&gt;&lt;rect x=&quot;745&quot; y=&quot;15&quot; width=&quot;220&quot; height=&quot;45&quot; rx=&quot;8&quot; fill=&quot;#F5F0E5&quot; stroke=&quot;#857044&quot;/&gt;&lt;text x=&quot;855&quot; y=&quot;43&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;15&quot;&gt;Conciliador / OS&lt;/text&gt;&lt;path d=&quot;M855,60 V680&quot; stroke=&quot;#aaa&quot; stroke-dasharray=&quot;5 5&quot;/&gt;&lt;line x1=&quot;120&quot; y1=&quot;110&quot; x2=&quot;365&quot; y2=&quot;110&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;242.5&quot; y=&quot;98&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;1. Resolver ocurrencia por ID&lt;/text&gt;&lt;line x1=&quot;365&quot; y1=&quot;175&quot; x2=&quot;610&quot; y2=&quot;175&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;487.5&quot; y=&quot;163&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;2. Transacción: estado + historial + cancelación&lt;/text&gt;&lt;line x1=&quot;610&quot; y1=&quot;240&quot; x2=&quot;365&quot; y2=&quot;240&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;487.5&quot; y=&quot;228&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;3. Confirmar commit&lt;/text&gt;&lt;line x1=&quot;365&quot; y1=&quot;305&quot; x2=&quot;855&quot; y2=&quot;305&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;610.0&quot; y=&quot;293&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;4. Conciliar efectos pendientes&lt;/text&gt;&lt;line x1=&quot;855&quot; y1=&quot;370&quot; x2=&quot;610&quot; y2=&quot;370&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;732.5&quot; y=&quot;358&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;5. Leer plan y estado actual&lt;/text&gt;&lt;line x1=&quot;855&quot; y1=&quot;435&quot; x2=&quot;120&quot; y2=&quot;435&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;487.5&quot; y=&quot;423&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;6. Cancelar avisos restantes&lt;/text&gt;&lt;line x1=&quot;120&quot; y1=&quot;510&quot; x2=&quot;365&quot; y2=&quot;510&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;242.5&quot; y=&quot;498&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;7. Si llega alarma antigua: validar ID / revisión&lt;/text&gt;&lt;line x1=&quot;365&quot; y1=&quot;575&quot; x2=&quot;610&quot; y2=&quot;575&quot; stroke=&quot;#857044&quot; marker-end=&quot;url(#arrow)&quot;/&gt;&lt;text x=&quot;487.5&quot; y=&quot;563&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;8. Consultar estado persistido&lt;/text&gt;&lt;rect x=&quot;170&quot; y=&quot;620&quot; width=&quot;660&quot; height=&quot;55&quot; rx=&quot;8&quot; fill=&quot;#F5F0E5&quot;/&gt;&lt;text x=&quot;500&quot; y=&quot;643&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;Resuelto / revisión vieja: descartar. Pendiente y vigente: notificar.&lt;/text&gt;&lt;text x=&quot;500&quot; y=&quot;663&quot; text-anchor=&quot;middle&quot; font-family=&quot;sans-serif&quot; font-size=&quot;14&quot;&gt;Una caída entre commit y cancelación no revierte la respuesta.&lt;/text&gt;&lt;/svg&gt;</pre></details></section><section id="DG-10"><div class="tag">DG-10 · RNF-05 · v1.0</div><h2>Componentes y dependencias</h2><div class="diagram"><svg width="473pt" height="391pt"
+ viewBox="0.00 0.00 472.70 391.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-10_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 369.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-369.6 451.1,-369.6 451.1,21.6 -21.6,21.6"/>
+<g id="DG-10_clust1" class="cluster">
+<title>cluster_ui</title>
+<polygon fill="white" stroke="black" points="98,-170 98,-340 276,-340 276,-170 98,-170"/>
+<text text-anchor="middle" x="187" y="-324.8" font-family="Times,serif" font-size="14.00">Presentación MVVM</text>
+</g>
+<!-- ui -->
+<g id="DG-10_node1" class="node">
+<title>ui</title>
+<path fill="#f5f0e5" stroke="#857044" d="M255.5,-309C255.5,-309 118.5,-309 118.5,-309 112.5,-309 106.5,-303 106.5,-297 106.5,-297 106.5,-279 106.5,-279 106.5,-273 112.5,-267 118.5,-267 118.5,-267 255.5,-267 255.5,-267 261.5,-267 267.5,-273 267.5,-279 267.5,-279 267.5,-297 267.5,-297 267.5,-303 261.5,-309 255.5,-309"/>
+<text text-anchor="middle" x="187" y="-291.2" font-family="DejaVu Sans" font-size="11.00">Compose</text>
+<text text-anchor="middle" x="187" y="-279.2" font-family="DejaVu Sans" font-size="11.00">Pantallas y componentes</text>
+</g>
+<!-- vm -->
+<g id="DG-10_node2" class="node">
+<title>vm</title>
+<path fill="#f5f0e5" stroke="#857044" d="M251,-220C251,-220 153,-220 153,-220 147,-220 141,-214 141,-208 141,-208 141,-190 141,-190 141,-184 147,-178 153,-178 153,-178 251,-178 251,-178 257,-178 263,-184 263,-190 263,-190 263,-208 263,-208 263,-214 257,-220 251,-220"/>
+<text text-anchor="middle" x="202" y="-202.2" font-family="DejaVu Sans" font-size="11.00">ViewModels</text>
+<text text-anchor="middle" x="202" y="-190.2" font-family="DejaVu Sans" font-size="11.00">UiState / acciones</text>
+</g>
+<!-- ui&#45;&gt;vm -->
+<g id="DG-10_edge1" class="edge">
+<title>ui&#45;&gt;vm</title>
+<path fill="none" stroke="#5c584e" d="M154.61,-266.79C145.52,-258.48 139.45,-248.37 145,-238 147.17,-233.94 149.99,-230.24 153.22,-226.88"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="155.71,-229.35 160.82,-220.07 151.03,-224.13 155.71,-229.35"/>
+<text text-anchor="middle" x="166.5" y="-241" font-family="DejaVu Sans" font-size="10.00">acciones</text>
+</g>
+<!-- vm&#45;&gt;ui -->
+<g id="DG-10_edge2" class="edge">
+<title>vm&#45;&gt;ui</title>
+<path fill="none" stroke="#5c584e" d="M198.54,-220.07C196.67,-230.92 194.32,-244.55 192.23,-256.67"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="188.73,-256.37 190.48,-266.82 195.63,-257.56 188.73,-256.37"/>
+<text text-anchor="middle" x="213" y="-241" font-family="DejaVu Sans" font-size="10.00">estado</text>
+</g>
+<!-- use -->
+<g id="DG-10_node3" class="node">
+<title>use</title>
+<path fill="#f5f0e5" stroke="#857044" d="M296.5,-131C296.5,-131 163.5,-131 163.5,-131 157.5,-131 151.5,-125 151.5,-119 151.5,-119 151.5,-101 151.5,-101 151.5,-95 157.5,-89 163.5,-89 163.5,-89 296.5,-89 296.5,-89 302.5,-89 308.5,-95 308.5,-101 308.5,-101 308.5,-119 308.5,-119 308.5,-125 302.5,-131 296.5,-131"/>
+<text text-anchor="middle" x="230" y="-113.2" font-family="DejaVu Sans" font-size="11.00">Dominio</text>
+<text text-anchor="middle" x="230" y="-101.2" font-family="DejaVu Sans" font-size="11.00">Casos de uso y modelos</text>
+</g>
+<!-- vm&#45;&gt;use -->
+<g id="DG-10_edge3" class="edge">
+<title>vm&#45;&gt;use</title>
+<path fill="none" stroke="#5c584e" d="M208.49,-177.82C212.03,-166.84 216.47,-153.05 220.39,-140.85"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="223.81,-141.66 223.54,-131.07 217.15,-139.52 223.81,-141.66"/>
+</g>
+<!-- ports -->
+<g id="DG-10_node4" class="node">
+<title>ports</title>
+<path fill="#f5f0e5" stroke="#857044" d="M296,-42C296,-42 164,-42 164,-42 158,-42 152,-36 152,-30 152,-30 152,-12 152,-12 152,-6 158,0 164,0 164,0 296,0 296,0 302,0 308,-6 308,-12 308,-12 308,-30 308,-30 308,-36 302,-42 296,-42"/>
+<text text-anchor="middle" x="230" y="-24.2" font-family="DejaVu Sans" font-size="11.00">Contratos</text>
+<text text-anchor="middle" x="230" y="-12.2" font-family="DejaVu Sans" font-size="11.00">Repositorios / Scheduler</text>
+</g>
+<!-- use&#45;&gt;ports -->
+<g id="DG-10_edge4" class="edge">
+<title>use&#45;&gt;ports</title>
+<path fill="none" stroke="#5c584e" d="M230,-88.82C230,-77.95 230,-64.32 230,-52.21"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="233.5,-52.07 230,-42.07 226.5,-52.07 233.5,-52.07"/>
+</g>
+<!-- data -->
+<g id="DG-10_node5" class="node">
+<title>data</title>
+<path fill="#f5f0e5" stroke="#857044" d="M114,-131C114,-131 12,-131 12,-131 6,-131 0,-125 0,-119 0,-119 0,-101 0,-101 0,-95 6,-89 12,-89 12,-89 114,-89 114,-89 120,-89 126,-95 126,-101 126,-101 126,-119 126,-119 126,-125 120,-131 114,-131"/>
+<text text-anchor="middle" x="63" y="-113.2" font-family="DejaVu Sans" font-size="11.00">Datos</text>
+<text text-anchor="middle" x="63" y="-101.2" font-family="DejaVu Sans" font-size="11.00">Repositorios Room</text>
+</g>
+<!-- data&#45;&gt;ports -->
+<g id="DG-10_edge5" class="edge">
+<title>data&#45;&gt;ports</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M101.73,-88.82C125.76,-76.3 156.81,-60.13 182.34,-46.83"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="184.23,-49.79 191.48,-42.07 180.99,-43.59 184.23,-49.79"/>
+<text text-anchor="middle" x="187" y="-63" font-family="DejaVu Sans" font-size="10.00">implementa</text>
+</g>
+<!-- db -->
+<g id="DG-10_node7" class="node">
+<title>db</title>
+<path fill="#f5f0e5" stroke="#857044" d="M108,-37.98C108,-40.06 87.83,-41.75 63,-41.75 38.17,-41.75 18,-40.06 18,-37.98 18,-37.98 18,-4.02 18,-4.02 18,-1.94 38.17,-0.25 63,-0.25 87.83,-0.25 108,-1.94 108,-4.02 108,-4.02 108,-37.98 108,-37.98"/>
+<path fill="none" stroke="#857044" d="M108,-37.98C108,-35.9 87.83,-34.21 63,-34.21 38.17,-34.21 18,-35.9 18,-37.98"/>
+<text text-anchor="middle" x="63" y="-18.2" font-family="DejaVu Sans" font-size="11.00">Room / DAO</text>
+</g>
+<!-- data&#45;&gt;db -->
+<g id="DG-10_edge7" class="edge">
+<title>data&#45;&gt;db</title>
+<path fill="none" stroke="#5c584e" d="M63,-88.82C63,-77.87 63,-64.13 63,-51.95"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="66.5,-51.77 63,-41.77 59.5,-51.77 66.5,-51.77"/>
+</g>
+<!-- android -->
+<g id="DG-10_node6" class="node">
+<title>android</title>
+<path fill="#f5f0e5" stroke="#857044" d="M417.5,-220C417.5,-220 300.5,-220 300.5,-220 294.5,-220 288.5,-214 288.5,-208 288.5,-208 288.5,-190 288.5,-190 288.5,-184 294.5,-178 300.5,-178 300.5,-178 417.5,-178 417.5,-178 423.5,-178 429.5,-184 429.5,-190 429.5,-190 429.5,-208 429.5,-208 429.5,-214 423.5,-220 417.5,-220"/>
+<text text-anchor="middle" x="359" y="-202.2" font-family="DejaVu Sans" font-size="11.00">Plataforma</text>
+<text text-anchor="middle" x="359" y="-190.2" font-family="DejaVu Sans" font-size="11.00">Alarmas y receptores</text>
+</g>
+<!-- android&#45;&gt;use -->
+<g id="DG-10_edge8" class="edge">
+<title>android&#45;&gt;use</title>
+<path fill="none" stroke="#5c584e" d="M304.86,-177.89C297.21,-175.17 289.42,-172.47 282,-170 267.46,-165.16 260.24,-170.42 249,-160 243.39,-154.8 239.41,-147.74 236.61,-140.61"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="239.9,-139.41 233.46,-131 233.25,-141.59 239.9,-139.41"/>
+<text text-anchor="middle" x="294.5" y="-152" font-family="DejaVu Sans" font-size="10.00">acciones recibidas</text>
+</g>
+<!-- android&#45;&gt;ports -->
+<g id="DG-10_edge6" class="edge">
+<title>android&#45;&gt;ports</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M355.71,-177.81C351.12,-154.56 341.01,-116.08 321,-89 309,-72.76 291.93,-58.75 275.82,-47.79"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="277.29,-44.57 267,-42.03 273.46,-50.43 277.29,-44.57"/>
+<text text-anchor="middle" x="372" y="-107.5" font-family="DejaVu Sans" font-size="10.00">implementa</text>
+</g>
+</g>
+</svg>
+</div><p>Flechas sólidas: uso. Discontinuas: implementación. Dominio no depende de APIs Android. Composition root ensambla todo.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+subgraph cluster_ui {label=&quot;Presentación MVVM&quot;;ui [label=&quot;Compose
+Pantallas y componentes&quot;];vm [label=&quot;ViewModels
+UiState / acciones&quot;];ui -&gt; vm [label=&quot;acciones&quot;];vm -&gt; ui [label=&quot;estado&quot;];}use [label=&quot;Dominio
+Casos de uso y modelos&quot;];ports [label=&quot;Contratos
+Repositorios / Scheduler&quot;];data [label=&quot;Datos
+Repositorios Room&quot;];android [label=&quot;Plataforma
+Alarmas y receptores&quot;];db [label=&quot;Room / DAO&quot;,shape=cylinder];vm -&gt; use;use -&gt; ports;data -&gt; ports [style=dashed,label=&quot;implementa&quot;];android -&gt; ports [style=dashed,label=&quot;implementa&quot;];data -&gt; db;android -&gt; use [label=&quot;acciones recibidas&quot;];
+}</pre></details></section><section id="DG-11"><div class="tag">DG-11 · RNF-01, RNF-03, RNF-06 · v1.0</div><h2>Despliegue local</h2><div class="diagram"><svg width="523pt" height="349pt"
+ viewBox="0.00 0.00 523.20 348.95" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-11_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 327.35)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-327.35 501.6,-327.35 501.6,21.6 -21.6,21.6"/>
+<g id="DG-11_clust1" class="cluster">
+<title>cluster_phone</title>
+<polygon fill="white" stroke="black" points="22,-8 22,-226.75 472,-226.75 472,-8 22,-8"/>
+<text text-anchor="middle" x="247" y="-211.55" font-family="Times,serif" font-size="14.00">Dispositivo Android</text>
+</g>
+<g id="DG-11_clust2" class="cluster">
+<title>cluster_app</title>
+<polygon fill="white" stroke="black" points="30,-16 30,-195.75 266,-195.75 266,-16 30,-16"/>
+<text text-anchor="middle" x="148" y="-180.55" font-family="Times,serif" font-size="14.00">APK instalado</text>
+</g>
+<!-- app -->
+<g id="DG-11_node1" class="node">
+<title>app</title>
+<path fill="#f5f0e5" stroke="#857044" d="M245.5,-164.75C245.5,-164.75 50.5,-164.75 50.5,-164.75 44.5,-164.75 38.5,-158.75 38.5,-152.75 38.5,-152.75 38.5,-140.75 38.5,-140.75 38.5,-134.75 44.5,-128.75 50.5,-128.75 50.5,-128.75 245.5,-128.75 245.5,-128.75 251.5,-128.75 257.5,-134.75 257.5,-140.75 257.5,-140.75 257.5,-152.75 257.5,-152.75 257.5,-158.75 251.5,-164.75 245.5,-164.75"/>
+<text text-anchor="middle" x="148" y="-143.95" font-family="DejaVu Sans" font-size="11.00">Compose + dominio + adaptadores</text>
+</g>
+<!-- private -->
+<g id="DG-11_node2" class="node">
+<title>private</title>
+<path fill="#f5f0e5" stroke="#857044" d="M217.5,-76.4C217.5,-79.28 186.35,-81.63 148,-81.63 109.65,-81.63 78.5,-79.28 78.5,-76.4 78.5,-76.4 78.5,-29.35 78.5,-29.35 78.5,-26.47 109.65,-24.12 148,-24.12 186.35,-24.12 217.5,-26.47 217.5,-29.35 217.5,-29.35 217.5,-76.4 217.5,-76.4"/>
+<path fill="none" stroke="#857044" d="M217.5,-76.4C217.5,-73.51 186.35,-71.17 148,-71.17 109.65,-71.17 78.5,-73.51 78.5,-76.4"/>
+<text text-anchor="middle" x="148" y="-56.08" font-family="DejaVu Sans" font-size="11.00">Sandbox privado</text>
+<text text-anchor="middle" x="148" y="-44.08" font-family="DejaVu Sans" font-size="11.00">Room / configuración</text>
+</g>
+<!-- app&#45;&gt;private -->
+<g id="DG-11_edge1" class="edge">
+<title>app&#45;&gt;private</title>
+<path fill="none" stroke="#5c584e" d="M148,-128.47C148,-118.24 148,-104.84 148,-92.23"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="151.5,-91.91 148,-81.91 144.5,-91.91 151.5,-91.91"/>
+</g>
+<!-- os -->
+<g id="DG-11_node3" class="node">
+<title>os</title>
+<path fill="#f5f0e5" stroke="#857044" d="M452,-73.88C452,-73.88 286,-73.88 286,-73.88 280,-73.88 274,-67.88 274,-61.88 274,-61.88 274,-43.88 274,-43.88 274,-37.88 280,-31.88 286,-31.88 286,-31.88 452,-31.88 452,-31.88 458,-31.88 464,-37.88 464,-43.88 464,-43.88 464,-61.88 464,-61.88 464,-67.88 458,-73.88 452,-73.88"/>
+<text text-anchor="middle" x="369" y="-56.08" font-family="DejaVu Sans" font-size="11.00">Servicios del sistema</text>
+<text text-anchor="middle" x="369" y="-44.08" font-family="DejaVu Sans" font-size="11.00">AlarmManager / notificaciones</text>
+</g>
+<!-- app&#45;&gt;os -->
+<g id="DG-11_edge2" class="edge">
+<title>app&#45;&gt;os</title>
+<path fill="none" stroke="#5c584e" d="M189.05,-128.68C223.46,-114.38 272.97,-93.8 311.36,-77.84"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="312.97,-80.96 320.86,-73.89 310.28,-74.49 312.97,-80.96"/>
+<text text-anchor="middle" x="304" y="-102.75" font-family="DejaVu Sans" font-size="10.00">APIs con permisos</text>
+</g>
+<!-- debug -->
+<g id="DG-11_node4" class="node">
+<title>debug</title>
+<path fill="#f5f0e5" stroke="#857044" d="M118,-305.75C118,-305.75 12,-305.75 12,-305.75 6,-305.75 0,-299.75 0,-293.75 0,-293.75 0,-275.75 0,-275.75 0,-269.75 6,-263.75 12,-263.75 12,-263.75 118,-263.75 118,-263.75 124,-263.75 130,-269.75 130,-275.75 130,-275.75 130,-293.75 130,-293.75 130,-299.75 124,-305.75 118,-305.75"/>
+<text text-anchor="middle" x="65" y="-287.95" font-family="DejaVu Sans" font-size="11.00">Variante debug</text>
+<text text-anchor="middle" x="65" y="-275.95" font-family="DejaVu Sans" font-size="11.00">Inspector y fixtures</text>
+</g>
+<!-- debug&#45;&gt;app -->
+<g id="DG-11_edge3" class="edge">
+<title>debug&#45;&gt;app</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M66.33,-263.47C67.52,-254.35 69.77,-243.66 74,-234.75 85.25,-211.04 104.65,-188.6 120.76,-172.44"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="123.64,-174.53 128.36,-165.04 118.75,-169.51 123.64,-174.53"/>
+<text text-anchor="middle" x="137.5" y="-237.75" font-family="DejaVu Sans" font-size="10.00">compilación de desarrollo</text>
+</g>
+<!-- release -->
+<g id="DG-11_node5" class="node">
+<title>release</title>
+<path fill="#f5f0e5" stroke="#857044" d="M296.5,-305.75C296.5,-305.75 167.5,-305.75 167.5,-305.75 161.5,-305.75 155.5,-299.75 155.5,-293.75 155.5,-293.75 155.5,-275.75 155.5,-275.75 155.5,-269.75 161.5,-263.75 167.5,-263.75 167.5,-263.75 296.5,-263.75 296.5,-263.75 302.5,-263.75 308.5,-269.75 308.5,-275.75 308.5,-275.75 308.5,-293.75 308.5,-293.75 308.5,-299.75 302.5,-305.75 296.5,-305.75"/>
+<text text-anchor="middle" x="232" y="-287.95" font-family="DejaVu Sans" font-size="11.00">Variante release</text>
+<text text-anchor="middle" x="232" y="-275.95" font-family="DejaVu Sans" font-size="11.00">Sin inspector ni fixtures</text>
+</g>
+<!-- release&#45;&gt;app -->
+<g id="DG-11_edge4" class="edge">
+<title>release&#45;&gt;app</title>
+<path fill="none" stroke="#5c584e" stroke-dasharray="5,2" d="M220.28,-263.64C215.05,-254.75 208.78,-244.19 203,-234.75 190.29,-213.98 175.53,-190.68 164.5,-173.42"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="167.45,-171.52 159.11,-164.99 161.55,-175.3 167.45,-171.52"/>
+<text text-anchor="middle" x="267.5" y="-237.75" font-family="DejaVu Sans" font-size="10.00">compilación de entrega</text>
+</g>
+</g>
+</svg>
+</div><p>Variantes alternativas, no dos apps obligatorias. Firma, instalación y distribución siguen pendientes.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+subgraph cluster_phone {label=&quot;Dispositivo Android&quot;;subgraph cluster_app {label=&quot;APK instalado&quot;;app [label=&quot;Compose + dominio + adaptadores&quot;];private [label=&quot;Sandbox privado
+Room / configuración&quot;,shape=cylinder];app -&gt; private;}os [label=&quot;Servicios del sistema
+AlarmManager / notificaciones&quot;];app -&gt; os [label=&quot;APIs con permisos&quot;];}debug [label=&quot;Variante debug
+Inspector y fixtures&quot;];release [label=&quot;Variante release
+Sin inspector ni fixtures&quot;];debug -&gt; app [style=dashed,label=&quot;compilación de desarrollo&quot;];release -&gt; app [style=dashed,label=&quot;compilación de entrega&quot;];
+}</pre></details></section><section id="DG-12"><div class="tag">DG-12 · RF-09, RNF-04 · v1.0</div><h2>Navegación</h2><div class="diagram"><svg width="612pt" height="235pt"
+ viewBox="0.00 0.00 612.20 235.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-12_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 213.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-213.6 590.6,-213.6 590.6,21.6 -21.6,21.6"/>
+<!-- home -->
+<g id="DG-12_node1" class="node">
+<title>home</title>
+<path fill="#f5f0e5" stroke="#857044" d="M334,-192C334,-192 179,-192 179,-192 173,-192 167,-186 167,-180 167,-180 167,-162 167,-162 167,-156 173,-150 179,-150 179,-150 334,-150 334,-150 340,-150 346,-156 346,-162 346,-162 346,-180 346,-180 346,-186 340,-192 334,-192"/>
+<text text-anchor="middle" x="256.5" y="-174.2" font-family="DejaVu Sans" font-size="11.00">Inicio</text>
+<text text-anchor="middle" x="256.5" y="-162.2" font-family="DejaVu Sans" font-size="11.00">Órbita Pedidos / Pagos / Gas</text>
+</g>
+<!-- sup -->
+<g id="DG-12_node2" class="node">
+<title>sup</title>
+<path fill="#f5f0e5" stroke="#857044" d="M111.5,-111C111.5,-111 43.5,-111 43.5,-111 37.5,-111 31.5,-105 31.5,-99 31.5,-99 31.5,-87 31.5,-87 31.5,-81 37.5,-75 43.5,-75 43.5,-75 111.5,-75 111.5,-75 117.5,-75 123.5,-81 123.5,-87 123.5,-87 123.5,-99 123.5,-99 123.5,-105 117.5,-111 111.5,-111"/>
+<text text-anchor="middle" x="77.5" y="-90.2" font-family="DejaVu Sans" font-size="11.00">Proveedores</text>
+</g>
+<!-- home&#45;&gt;sup -->
+<g id="DG-12_edge1" class="edge">
+<title>home&#45;&gt;sup</title>
+<path fill="none" stroke="#5c584e" d="M199.76,-145.91C176.4,-135.99 149.58,-124.6 127.02,-115.02"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="198.43,-149.15 209,-149.83 201.16,-142.7 198.43,-149.15"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="128.21,-111.73 117.64,-111.04 125.47,-118.17 128.21,-111.73"/>
+</g>
+<!-- pay -->
+<g id="DG-12_node3" class="node">
+<title>pay</title>
+<path fill="#f5f0e5" stroke="#857044" d="M192,-111C192,-111 161,-111 161,-111 155,-111 149,-105 149,-99 149,-99 149,-87 149,-87 149,-81 155,-75 161,-75 161,-75 192,-75 192,-75 198,-75 204,-81 204,-87 204,-87 204,-99 204,-99 204,-105 198,-111 192,-111"/>
+<text text-anchor="middle" x="176.5" y="-90.2" font-family="DejaVu Sans" font-size="11.00">Pagos</text>
+</g>
+<!-- home&#45;&gt;pay -->
+<g id="DG-12_edge2" class="edge">
+<title>home&#45;&gt;pay</title>
+<path fill="none" stroke="#5c584e" d="M227.64,-142.58C219.24,-134.61 210.14,-125.96 201.97,-118.2"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="225.4,-145.28 235.06,-149.63 230.22,-140.21 225.4,-145.28"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="204.14,-115.43 194.48,-111.08 199.32,-120.5 204.14,-115.43"/>
+</g>
+<!-- gas -->
+<g id="DG-12_node4" class="node">
+<title>gas</title>
+<path fill="#f5f0e5" stroke="#857044" d="M271.5,-111C271.5,-111 241.5,-111 241.5,-111 235.5,-111 229.5,-105 229.5,-99 229.5,-99 229.5,-87 229.5,-87 229.5,-81 235.5,-75 241.5,-75 241.5,-75 271.5,-75 271.5,-75 277.5,-75 283.5,-81 283.5,-87 283.5,-87 283.5,-99 283.5,-99 283.5,-105 277.5,-111 271.5,-111"/>
+<text text-anchor="middle" x="256.5" y="-90.2" font-family="DejaVu Sans" font-size="11.00">Gas</text>
+</g>
+<!-- home&#45;&gt;gas -->
+<g id="DG-12_edge3" class="edge">
+<title>home&#45;&gt;gas</title>
+<path fill="none" stroke="#5c584e" d="M256.5,-139.59C256.5,-133.59 256.5,-127.31 256.5,-121.41"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="253,-139.63 256.5,-149.63 260,-139.63 253,-139.63"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="260,-121.33 256.5,-111.33 253,-121.33 260,-121.33"/>
+</g>
+<!-- hist -->
+<g id="DG-12_node5" class="node">
+<title>hist</title>
+<path fill="#f5f0e5" stroke="#857044" d="M364.5,-111C364.5,-111 320.5,-111 320.5,-111 314.5,-111 308.5,-105 308.5,-99 308.5,-99 308.5,-87 308.5,-87 308.5,-81 314.5,-75 320.5,-75 320.5,-75 364.5,-75 364.5,-75 370.5,-75 376.5,-81 376.5,-87 376.5,-87 376.5,-99 376.5,-99 376.5,-105 370.5,-111 364.5,-111"/>
+<text text-anchor="middle" x="342.5" y="-90.2" font-family="DejaVu Sans" font-size="11.00">Historial</text>
+</g>
+<!-- home&#45;&gt;hist -->
+<g id="DG-12_edge4" class="edge">
+<title>home&#45;&gt;hist</title>
+<path fill="none" stroke="#5c584e" d="M287.18,-142.88C296.46,-134.68 306.58,-125.75 315.59,-117.78"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="284.72,-140.39 279.55,-149.63 289.36,-145.63 284.72,-140.39"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="318,-120.32 323.17,-111.08 313.36,-115.08 318,-120.32"/>
+</g>
+<!-- settings -->
+<g id="DG-12_node6" class="node">
+<title>settings</title>
+<path fill="#f5f0e5" stroke="#857044" d="M557,-114C557,-114 414,-114 414,-114 408,-114 402,-108 402,-102 402,-102 402,-84 402,-84 402,-78 408,-72 414,-72 414,-72 557,-72 557,-72 563,-72 569,-78 569,-84 569,-84 569,-102 569,-102 569,-108 563,-114 557,-114"/>
+<text text-anchor="middle" x="485.5" y="-96.2" font-family="DejaVu Sans" font-size="11.00">Ajustes</text>
+<text text-anchor="middle" x="485.5" y="-84.2" font-family="DejaVu Sans" font-size="11.00">Engranaje del encabezado</text>
+</g>
+<!-- home&#45;&gt;settings -->
+<g id="DG-12_edge5" class="edge">
+<title>home&#45;&gt;settings</title>
+<path fill="none" stroke="#5c584e" d="M326.56,-146.75C354.72,-137.4 387.14,-126.64 415.32,-117.29"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="325.36,-143.46 316.97,-149.93 327.56,-150.1 325.36,-143.46"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="416.7,-120.52 425.09,-114.05 414.5,-113.88 416.7,-120.52"/>
+</g>
+<!-- edit -->
+<g id="DG-12_node7" class="node">
+<title>edit</title>
+<path fill="#f5f0e5" stroke="#857044" d="M143,-36C143,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 143,0 143,0 149,0 155,-6 155,-12 155,-12 155,-24 155,-24 155,-30 149,-36 143,-36"/>
+<text text-anchor="middle" x="77.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00">Alta / edición proveedor</text>
+</g>
+<!-- sup&#45;&gt;edit -->
+<g id="DG-12_edge6" class="edge">
+<title>sup&#45;&gt;edit</title>
+<path fill="none" stroke="#5c584e" d="M77.5,-64.49C77.5,-58.55 77.5,-52.27 77.5,-46.33"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="74,-64.7 77.5,-74.7 81,-64.7 74,-64.7"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="81,-46.18 77.5,-36.18 74,-46.18 81,-46.18"/>
+</g>
+<!-- change -->
+<g id="DG-12_node8" class="node">
+<title>change</title>
+<path fill="#f5f0e5" stroke="#857044" d="M302.5,-36C302.5,-36 210.5,-36 210.5,-36 204.5,-36 198.5,-30 198.5,-24 198.5,-24 198.5,-12 198.5,-12 198.5,-6 204.5,0 210.5,0 210.5,0 302.5,0 302.5,0 308.5,0 314.5,-6 314.5,-12 314.5,-12 314.5,-24 314.5,-24 314.5,-30 308.5,-36 302.5,-36"/>
+<text text-anchor="middle" x="256.5" y="-15.2" font-family="DejaVu Sans" font-size="11.00">Registrar cambio</text>
+</g>
+<!-- gas&#45;&gt;change -->
+<g id="DG-12_edge7" class="edge">
+<title>gas&#45;&gt;change</title>
+<path fill="none" stroke="#5c584e" d="M256.5,-64.49C256.5,-58.55 256.5,-52.27 256.5,-46.33"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="253,-64.7 256.5,-74.7 260,-64.7 253,-64.7"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="260,-46.18 256.5,-36.18 253,-46.18 260,-46.18"/>
+</g>
+</g>
+</svg>
+</div><p>La barra inferior mantiene cinco destinos. Back vuelve al origen sin descartar silenciosamente cambios de formulario; no requiere girar para navegar.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+home [label=&quot;Inicio
+Órbita Pedidos / Pagos / Gas&quot;];sup [label=&quot;Proveedores&quot;];pay [label=&quot;Pagos&quot;];gas [label=&quot;Gas&quot;];hist [label=&quot;Historial&quot;];settings [label=&quot;Ajustes
+Engranaje del encabezado&quot;];edit [label=&quot;Alta / edición proveedor&quot;];change [label=&quot;Registrar cambio&quot;];home -&gt; sup [dir=both];home -&gt; pay [dir=both];home -&gt; gas [dir=both];home -&gt; hist [dir=both];home -&gt; settings [dir=both];sup -&gt; edit [dir=both];gas -&gt; change [dir=both];
+}</pre></details></section><section id="DG-13"><div class="tag">DG-13 · RF-10, RF-11, RF-12 · v1.0</div><h2>Actividad de cambio de gas</h2><div class="diagram"><svg width="672pt" height="716pt"
+ viewBox="0.00 0.00 671.70 716.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-13_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 694.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-694.6 650.1,-694.6 650.1,21.6 -21.6,21.6"/>
+<!-- a -->
+<g id="DG-13_node1" class="node">
+<title>a</title>
+<path fill="#f5f0e5" stroke="#857044" d="M235.5,-673C235.5,-673 72.5,-673 72.5,-673 66.5,-673 60.5,-667 60.5,-661 60.5,-661 60.5,-649 60.5,-649 60.5,-643 66.5,-637 72.5,-637 72.5,-637 235.5,-637 235.5,-637 241.5,-637 247.5,-643 247.5,-649 247.5,-649 247.5,-661 247.5,-661 247.5,-667 241.5,-673 235.5,-673"/>
+<text text-anchor="middle" x="154" y="-652.2" font-family="DejaVu Sans" font-size="11.00">Registrar instalación / cambio</text>
+</g>
+<!-- b -->
+<g id="DG-13_node2" class="node">
+<title>b</title>
+<path fill="#f5f0e5" stroke="#857044" d="M142.22,-597.71C142.22,-597.71 11.78,-572.29 11.78,-572.29 5.89,-571.15 5.89,-568.85 11.78,-567.71 11.78,-567.71 142.22,-542.29 142.22,-542.29 148.11,-541.15 159.89,-541.15 165.78,-542.29 165.78,-542.29 296.22,-567.71 296.22,-567.71 302.11,-568.85 302.11,-571.15 296.22,-572.29 296.22,-572.29 165.78,-597.71 165.78,-597.71 159.89,-598.85 148.11,-598.85 142.22,-597.71"/>
+<text text-anchor="middle" x="154" y="-567.2" font-family="DejaVu Sans" font-size="11.00">Validar instante y datos</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g id="DG-13_edge1" class="edge">
+<title>a&#45;&gt;b</title>
+<path fill="none" stroke="#5c584e" d="M154,-636.8C154,-629.14 154,-619.78 154,-610.55"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="157.5,-610.27 154,-600.27 150.5,-610.27 157.5,-610.27"/>
+</g>
+<!-- err -->
+<g id="DG-13_node3" class="node">
+<title>err</title>
+<path fill="#f5f0e5" stroke="#857044" d="M193,-490C193,-490 45,-490 45,-490 39,-490 33,-484 33,-478 33,-478 33,-466 33,-466 33,-460 39,-454 45,-454 45,-454 193,-454 193,-454 199,-454 205,-460 205,-466 205,-466 205,-478 205,-478 205,-484 199,-490 193,-490"/>
+<text text-anchor="middle" x="119" y="-469.2" font-family="DejaVu Sans" font-size="11.00">Mostrar error; sin escritura</text>
+</g>
+<!-- b&#45;&gt;err -->
+<g id="DG-13_edge2" class="edge">
+<title>b&#45;&gt;err</title>
+<path fill="none" stroke="#5c584e" d="M144.06,-541.75C139.23,-528.5 133.45,-512.63 128.65,-499.48"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="131.93,-498.24 125.21,-490.05 125.35,-500.64 131.93,-498.24"/>
+<text text-anchor="middle" x="157" y="-514" font-family="DejaVu Sans" font-size="10.00">inválido</text>
+</g>
+<!-- c -->
+<g id="DG-13_node4" class="node">
+<title>c</title>
+<path fill="#f5f0e5" stroke="#857044" d="M417.5,-493C417.5,-493 242.5,-493 242.5,-493 236.5,-493 230.5,-487 230.5,-481 230.5,-481 230.5,-463 230.5,-463 230.5,-457 236.5,-451 242.5,-451 242.5,-451 417.5,-451 417.5,-451 423.5,-451 429.5,-457 429.5,-463 429.5,-463 429.5,-481 429.5,-481 429.5,-487 423.5,-493 417.5,-493"/>
+<text text-anchor="middle" x="330" y="-475.2" font-family="DejaVu Sans" font-size="11.00">Transacción: cerrar ciclo abierto</text>
+<text text-anchor="middle" x="330" y="-463.2" font-family="DejaVu Sans" font-size="11.00">y crear nuevo ciclo de 45 kg</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="DG-13_edge3" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" d="M193.5,-547.46C220.38,-532.79 256.06,-513.33 284.19,-497.99"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="285.94,-501.02 293.04,-493.16 282.58,-494.88 285.94,-501.02"/>
+<text text-anchor="middle" x="272.5" y="-514" font-family="DejaVu Sans" font-size="10.00">válido</text>
+</g>
+<!-- d -->
+<g id="DG-13_node5" class="node">
+<title>d</title>
+<path fill="#f5f0e5" stroke="#857044" d="M406,-414C406,-414 254,-414 254,-414 248,-414 242,-408 242,-402 242,-402 242,-384 242,-384 242,-378 248,-372 254,-372 254,-372 406,-372 406,-372 412,-372 418,-378 418,-384 418,-384 418,-402 418,-402 418,-408 412,-414 406,-414"/>
+<text text-anchor="middle" x="330" y="-396.2" font-family="DejaVu Sans" font-size="11.00">Guardar historial e invalidar</text>
+<text text-anchor="middle" x="330" y="-384.2" font-family="DejaVu Sans" font-size="11.00">plan del ciclo anterior</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="DG-13_edge4" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M330,-450.77C330,-442.63 330,-433.08 330,-424.16"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="333.5,-424.1 330,-414.1 326.5,-424.1 333.5,-424.1"/>
+</g>
+<!-- e -->
+<g id="DG-13_node6" class="node">
+<title>e</title>
+<path fill="#f5f0e5" stroke="#857044" d="M318.26,-332.54C318.26,-332.54 198.74,-307.46 198.74,-307.46 192.87,-306.23 192.87,-303.77 198.74,-302.54 198.74,-302.54 318.26,-277.46 318.26,-277.46 324.13,-276.23 335.87,-276.23 341.74,-277.46 341.74,-277.46 461.26,-302.54 461.26,-302.54 467.13,-303.77 467.13,-306.23 461.26,-307.46 461.26,-307.46 341.74,-332.54 341.74,-332.54 335.87,-333.77 324.13,-333.77 318.26,-332.54"/>
+<text text-anchor="middle" x="330" y="-302.2" font-family="DejaVu Sans" font-size="11.00">¿Hay ciclos cerrados?</text>
+</g>
+<!-- d&#45;&gt;e -->
+<g id="DG-13_edge5" class="edge">
+<title>d&#45;&gt;e</title>
+<path fill="none" stroke="#5c584e" d="M330,-371.62C330,-363.68 330,-354.3 330,-345.16"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="333.5,-345.02 330,-335.02 326.5,-345.02 333.5,-345.02"/>
+</g>
+<!-- f -->
+<g id="DG-13_node7" class="node">
+<title>f</title>
+<path fill="#f5f0e5" stroke="#857044" d="M365.5,-225C365.5,-225 252.5,-225 252.5,-225 246.5,-225 240.5,-219 240.5,-213 240.5,-213 240.5,-201 240.5,-201 240.5,-195 246.5,-189 252.5,-189 252.5,-189 365.5,-189 365.5,-189 371.5,-189 377.5,-195 377.5,-201 377.5,-201 377.5,-213 377.5,-213 377.5,-219 371.5,-225 365.5,-225"/>
+<text text-anchor="middle" x="309" y="-204.2" font-family="DejaVu Sans" font-size="11.00">Sin datos suficientes</text>
+</g>
+<!-- e&#45;&gt;f -->
+<g id="DG-13_edge6" class="edge">
+<title>e&#45;&gt;f</title>
+<path fill="none" stroke="#5c584e" d="M323.93,-276.23C321.11,-263.34 317.76,-248.06 314.96,-235.24"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="318.31,-234.17 312.75,-225.15 311.47,-235.66 318.31,-234.17"/>
+<text text-anchor="middle" x="325.5" y="-249" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+<!-- g -->
+<g id="DG-13_node8" class="node">
+<title>g</title>
+<path fill="#f5f0e5" stroke="#857044" d="M545.5,-228C545.5,-228 414.5,-228 414.5,-228 408.5,-228 402.5,-222 402.5,-216 402.5,-216 402.5,-198 402.5,-198 402.5,-192 408.5,-186 414.5,-186 414.5,-186 545.5,-186 545.5,-186 551.5,-186 557.5,-192 557.5,-198 557.5,-198 557.5,-216 557.5,-216 557.5,-222 551.5,-228 545.5,-228"/>
+<text text-anchor="middle" x="480" y="-210.2" font-family="DejaVu Sans" font-size="11.00">Calcular duración media</text>
+<text text-anchor="middle" x="480" y="-198.2" font-family="DejaVu Sans" font-size="11.00">y fecha estimada</text>
+</g>
+<!-- e&#45;&gt;g -->
+<g id="DG-13_edge7" class="edge">
+<title>e&#45;&gt;g</title>
+<path fill="none" stroke="#5c584e" d="M364.41,-281.98C386.89,-267.59 416.31,-248.76 439.85,-233.69"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="442.02,-236.46 448.56,-228.12 438.25,-230.57 442.02,-236.46"/>
+<text text-anchor="middle" x="422.5" y="-249" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- h -->
+<g id="DG-13_node9" class="node">
+<title>h</title>
+<path fill="#f5f0e5" stroke="#857044" d="M468.3,-146.34C468.3,-146.34 359.7,-121.66 359.7,-121.66 353.85,-120.33 353.85,-117.67 359.7,-116.34 359.7,-116.34 468.3,-91.66 468.3,-91.66 474.15,-90.33 485.85,-90.33 491.7,-91.66 491.7,-91.66 600.3,-116.34 600.3,-116.34 606.15,-117.67 606.15,-120.33 600.3,-121.66 600.3,-121.66 491.7,-146.34 491.7,-146.34 485.85,-147.67 474.15,-147.67 468.3,-146.34"/>
+<text text-anchor="middle" x="480" y="-116.2" font-family="DejaVu Sans" font-size="11.00">¿Aviso configurado?</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="DG-13_edge8" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#5c584e" d="M480,-185.62C480,-177.68 480,-168.3 480,-159.16"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="483.5,-159.02 480,-149.02 476.5,-159.02 483.5,-159.02"/>
+</g>
+<!-- i -->
+<g id="DG-13_node10" class="node">
+<title>i</title>
+<path fill="#f5f0e5" stroke="#857044" d="M462.5,-42C462.5,-42 329.5,-42 329.5,-42 323.5,-42 317.5,-36 317.5,-30 317.5,-30 317.5,-12 317.5,-12 317.5,-6 323.5,0 329.5,0 329.5,0 462.5,0 462.5,0 468.5,0 474.5,-6 474.5,-12 474.5,-12 474.5,-30 474.5,-30 474.5,-36 468.5,-42 462.5,-42"/>
+<text text-anchor="middle" x="396" y="-24.2" font-family="DejaVu Sans" font-size="11.00">Crear intención de aviso</text>
+<text text-anchor="middle" x="396" y="-12.2" font-family="DejaVu Sans" font-size="11.00">para nuevo ciclo</text>
+</g>
+<!-- h&#45;&gt;i -->
+<g id="DG-13_edge9" class="edge">
+<title>h&#45;&gt;i</title>
+<path fill="none" stroke="#5c584e" d="M458.8,-93.78C447.1,-80.4 432.52,-63.74 420.35,-49.83"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="422.73,-47.23 413.51,-42.01 417.46,-51.84 422.73,-47.23"/>
+<text text-anchor="middle" x="442.5" y="-63" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- j -->
+<g id="DG-13_node11" class="node">
+<title>j</title>
+<path fill="#f5f0e5" stroke="#857044" d="M616.5,-42C616.5,-42 511.5,-42 511.5,-42 505.5,-42 499.5,-36 499.5,-30 499.5,-30 499.5,-12 499.5,-12 499.5,-6 505.5,0 511.5,0 511.5,0 616.5,0 616.5,0 622.5,0 628.5,-6 628.5,-12 628.5,-12 628.5,-30 628.5,-30 628.5,-36 622.5,-42 616.5,-42"/>
+<text text-anchor="middle" x="564" y="-24.2" font-family="DejaVu Sans" font-size="11.00">Mostrar estimación</text>
+<text text-anchor="middle" x="564" y="-12.2" font-family="DejaVu Sans" font-size="11.00">sin aviso activo</text>
+</g>
+<!-- h&#45;&gt;j -->
+<g id="DG-13_edge10" class="edge">
+<title>h&#45;&gt;j</title>
+<path fill="none" stroke="#5c584e" d="M501.2,-93.78C512.9,-80.4 527.48,-63.74 539.65,-49.83"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="542.54,-51.84 546.49,-42.01 537.27,-47.23 542.54,-51.84"/>
+<text text-anchor="middle" x="535.5" y="-63" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+</g>
+</svg>
+</div><p>Primer registro abre seguimiento. Las estimaciones son estadísticas; no miden gas restante.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+a [label=&quot;Registrar instalación / cambio&quot;];b [label=&quot;Validar instante y datos&quot;,shape=diamond];err [label=&quot;Mostrar error; sin escritura&quot;];c [label=&quot;Transacción: cerrar ciclo abierto
+y crear nuevo ciclo de 45 kg&quot;];d [label=&quot;Guardar historial e invalidar
+plan del ciclo anterior&quot;];e [label=&quot;¿Hay ciclos cerrados?&quot;,shape=diamond];f [label=&quot;Sin datos suficientes&quot;];g [label=&quot;Calcular duración media
+y fecha estimada&quot;];h [label=&quot;¿Aviso configurado?&quot;,shape=diamond];i [label=&quot;Crear intención de aviso
+para nuevo ciclo&quot;];j [label=&quot;Mostrar estimación
+sin aviso activo&quot;];a -&gt; b;b -&gt; err [label=&quot;inválido&quot;];b -&gt; c [label=&quot;válido&quot;];c -&gt; d -&gt; e;e -&gt; f [label=&quot;no&quot;];e -&gt; g [label=&quot;sí&quot;];g -&gt; h;h -&gt; i [label=&quot;sí&quot;];h -&gt; j [label=&quot;no&quot;];
+}</pre></details></section><section id="DG-14"><div class="tag">DG-14 · RF-08, RF-12, RNF-02 · v1.0</div><h2>Reconciliación de recordatorios</h2><div class="diagram"><svg width="896pt" height="582pt"
+ viewBox="0.00 0.00 895.70 582.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="DG-14_graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 560.6)">
+<title>G</title>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-560.6 874.1,-560.6 874.1,21.6 -21.6,21.6"/>
+<!-- a -->
+<g id="DG-14_node1" class="node">
+<title>a</title>
+<path fill="#f5f0e5" stroke="#857044" d="M289,-539C289,-539 127,-539 127,-539 121,-539 115,-533 115,-527 115,-527 115,-509 115,-509 115,-503 121,-497 127,-497 127,-497 289,-497 289,-497 295,-497 301,-503 301,-509 301,-509 301,-527 301,-527 301,-533 295,-539 289,-539"/>
+<text text-anchor="middle" x="208" y="-521.2" font-family="DejaVu Sans" font-size="11.00">Abrir app / reinicio / cambio</text>
+<text text-anchor="middle" x="208" y="-509.2" font-family="DejaVu Sans" font-size="11.00">de hora / permiso recuperado</text>
+</g>
+<!-- b -->
+<g id="DG-14_node2" class="node">
+<title>b</title>
+<path fill="#f5f0e5" stroke="#857044" d="M296,-460C296,-460 120,-460 120,-460 114,-460 108,-454 108,-448 108,-448 108,-436 108,-436 108,-430 114,-424 120,-424 120,-424 296,-424 296,-424 302,-424 308,-430 308,-436 308,-436 308,-448 308,-448 308,-454 302,-460 296,-460"/>
+<text text-anchor="middle" x="208" y="-439.2" font-family="DejaVu Sans" font-size="11.00">Leer planes y ocurrencias Room</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g id="DG-14_edge1" class="edge">
+<title>a&#45;&gt;b</title>
+<path fill="none" stroke="#5c584e" d="M208,-496.78C208,-488.63 208,-479.09 208,-470.34"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="211.5,-470.19 208,-460.19 204.5,-470.19 211.5,-470.19"/>
+</g>
+<!-- c -->
+<g id="DG-14_node3" class="node">
+<title>c</title>
+<path fill="#f5f0e5" stroke="#857044" d="M196.12,-385.29C196.12,-385.29 11.88,-358.71 11.88,-358.71 5.94,-357.86 5.94,-356.14 11.88,-355.29 11.88,-355.29 196.12,-328.71 196.12,-328.71 202.06,-327.86 213.94,-327.86 219.88,-328.71 219.88,-328.71 404.12,-355.29 404.12,-355.29 410.06,-356.14 410.06,-357.86 404.12,-358.71 404.12,-358.71 219.88,-385.29 219.88,-385.29 213.94,-386.14 202.06,-386.14 196.12,-385.29"/>
+<text text-anchor="middle" x="208" y="-354.2" font-family="DejaVu Sans" font-size="11.00">¿Origen resuelto o revisión vieja?</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="DG-14_edge2" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#5c584e" d="M208,-423.8C208,-416.14 208,-406.78 208,-397.55"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="211.5,-397.27 208,-387.27 204.5,-397.27 211.5,-397.27"/>
+</g>
+<!-- d -->
+<g id="DG-14_node4" class="node">
+<title>d</title>
+<path fill="#f5f0e5" stroke="#857044" d="M263.5,-259C263.5,-259 114.5,-259 114.5,-259 108.5,-259 102.5,-253 102.5,-247 102.5,-247 102.5,-229 102.5,-229 102.5,-223 108.5,-217 114.5,-217 114.5,-217 263.5,-217 263.5,-217 269.5,-217 275.5,-223 275.5,-229 275.5,-229 275.5,-247 275.5,-247 275.5,-253 269.5,-259 263.5,-259"/>
+<text text-anchor="middle" x="189" y="-241.2" font-family="DejaVu Sans" font-size="11.00">Cancelar identidad anterior</text>
+<text text-anchor="middle" x="189" y="-229.2" font-family="DejaVu Sans" font-size="11.00">y registrar sincronización</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="DG-14_edge3" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#5c584e" d="M203.35,-327.38C200.49,-309.73 196.82,-287.13 193.9,-269.2"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="197.35,-268.57 192.29,-259.26 190.44,-269.69 197.35,-268.57"/>
+<text text-anchor="middle" x="205.5" y="-301" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- e -->
+<g id="DG-14_node5" class="node">
+<title>e</title>
+<path fill="#f5f0e5" stroke="#857044" d="M446.41,-276.9C446.41,-276.9 312.59,-241.1 312.59,-241.1 306.8,-239.55 306.8,-236.45 312.59,-234.9 312.59,-234.9 446.41,-199.1 446.41,-199.1 452.2,-197.55 463.8,-197.55 469.59,-199.1 469.59,-199.1 603.41,-234.9 603.41,-234.9 609.2,-236.45 609.2,-239.55 603.41,-241.1 603.41,-241.1 469.59,-276.9 469.59,-276.9 463.8,-278.45 452.2,-278.45 446.41,-276.9"/>
+<text text-anchor="middle" x="458" y="-241.2" font-family="DejaVu Sans" font-size="11.00">¿Instante futuro y</text>
+<text text-anchor="middle" x="458" y="-229.2" font-family="DejaVu Sans" font-size="11.00">configuración completa?</text>
+</g>
+<!-- c&#45;&gt;e -->
+<g id="DG-14_edge4" class="edge">
+<title>c&#45;&gt;e</title>
+<path fill="none" stroke="#5c584e" d="M255.61,-333.72C294.42,-315.56 349.62,-289.72 392.58,-269.62"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="394.25,-272.7 401.82,-265.29 391.28,-266.36 394.25,-272.7"/>
+<text text-anchor="middle" x="332.5" y="-301" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+<!-- f -->
+<g id="DG-14_node6" class="node">
+<title>f</title>
+<path fill="#f5f0e5" stroke="#857044" d="M461,-140C461,-140 301,-140 301,-140 295,-140 289,-134 289,-128 289,-128 289,-110 289,-110 289,-104 295,-98 301,-98 301,-98 461,-98 461,-98 467,-98 473,-104 473,-110 473,-110 473,-128 473,-128 473,-134 467,-140 461,-140"/>
+<text text-anchor="middle" x="381" y="-122.2" font-family="DejaVu Sans" font-size="11.00">No reemitir avisos vencidos</text>
+<text text-anchor="middle" x="381" y="-110.2" font-family="DejaVu Sans" font-size="11.00">Mostrar configuración si falta</text>
+</g>
+<!-- e&#45;&gt;f -->
+<g id="DG-14_edge5" class="edge">
+<title>e&#45;&gt;f</title>
+<path fill="none" stroke="#5c584e" d="M434.9,-201.9C423.68,-184.86 410.39,-164.65 399.8,-148.57"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="402.66,-146.54 394.23,-140.11 396.81,-150.39 402.66,-146.54"/>
+<text text-anchor="middle" x="424.5" y="-170" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+<!-- g -->
+<g id="DG-14_node7" class="node">
+<title>g</title>
+<path fill="#f5f0e5" stroke="#857044" d="M635.24,-146.63C635.24,-146.63 509.76,-121.37 509.76,-121.37 503.88,-120.18 503.88,-117.82 509.76,-116.63 509.76,-116.63 635.24,-91.37 635.24,-91.37 641.12,-90.18 652.88,-90.18 658.76,-91.37 658.76,-91.37 784.24,-116.63 784.24,-116.63 790.12,-117.82 790.12,-120.18 784.24,-121.37 784.24,-121.37 658.76,-146.63 658.76,-146.63 652.88,-147.82 641.12,-147.82 635.24,-146.63"/>
+<text text-anchor="middle" x="647" y="-116.2" font-family="DejaVu Sans" font-size="11.00">¿Permisos disponibles?</text>
+</g>
+<!-- e&#45;&gt;g -->
+<g id="DG-14_edge6" class="edge">
+<title>e&#45;&gt;g</title>
+<path fill="none" stroke="#5c584e" d="M504.72,-208.08C534.64,-189.56 573.22,-165.67 602.67,-147.45"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="604.83,-150.22 611.49,-141.98 601.14,-144.27 604.83,-150.22"/>
+<text text-anchor="middle" x="574.5" y="-170" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- h -->
+<g id="DG-14_node8" class="node">
+<title>h</title>
+<path fill="#f5f0e5" stroke="#857044" d="M620.5,-42C620.5,-42 455.5,-42 455.5,-42 449.5,-42 443.5,-36 443.5,-30 443.5,-30 443.5,-12 443.5,-12 443.5,-6 449.5,0 455.5,0 455.5,0 620.5,0 620.5,0 626.5,0 632.5,-6 632.5,-12 632.5,-12 632.5,-30 632.5,-30 632.5,-36 626.5,-42 620.5,-42"/>
+<text text-anchor="middle" x="538" y="-24.2" font-family="DejaVu Sans" font-size="11.00">Programar idempotentemente</text>
+<text text-anchor="middle" x="538" y="-12.2" font-family="DejaVu Sans" font-size="11.00">Registrar resultado</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="DG-14_edge7" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#5c584e" d="M620.06,-94.27C604.45,-80.53 584.76,-63.18 568.58,-48.93"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="570.77,-46.2 560.95,-42.21 566.14,-51.45 570.77,-46.2"/>
+<text text-anchor="middle" x="597.5" y="-63" font-family="DejaVu Sans" font-size="10.00">sí</text>
+</g>
+<!-- i -->
+<g id="DG-14_node9" class="node">
+<title>i</title>
+<path fill="#f5f0e5" stroke="#857044" d="M840.5,-42C840.5,-42 669.5,-42 669.5,-42 663.5,-42 657.5,-36 657.5,-30 657.5,-30 657.5,-12 657.5,-12 657.5,-6 663.5,0 669.5,0 669.5,0 840.5,0 840.5,0 846.5,0 852.5,-6 852.5,-12 852.5,-12 852.5,-30 852.5,-30 852.5,-36 846.5,-42 840.5,-42"/>
+<text text-anchor="middle" x="755" y="-24.2" font-family="DejaVu Sans" font-size="11.00">Mostrar bloqueo / recuperación</text>
+<text text-anchor="middle" x="755" y="-12.2" font-family="DejaVu Sans" font-size="11.00">No marcar programado</text>
+</g>
+<!-- g&#45;&gt;i -->
+<g id="DG-14_edge8" class="edge">
+<title>g&#45;&gt;i</title>
+<path fill="none" stroke="#5c584e" d="M673.7,-94.27C689.16,-80.53 708.67,-63.18 724.7,-48.93"/>
+<polygon fill="#5c584e" stroke="#5c584e" points="727.11,-51.47 732.26,-42.21 722.46,-46.24 727.11,-51.47"/>
+<text text-anchor="middle" x="717.5" y="-63" font-family="DejaVu Sans" font-size="10.00">no</text>
+</g>
+</g>
+</svg>
+</div><p>Reconciliar efectos Android después de persistir; al recibir, volver a validar. No garantiza entrega bajo detención forzada.</p><details><summary>Fuente editable</summary><pre>digraph G { graph [rankdir=TB,bgcolor=&quot;white&quot;,pad=0.3,nodesep=0.35,ranksep=0.5]; node [shape=box,style=&quot;rounded,filled&quot;,fillcolor=&quot;#F5F0E5&quot;,color=&quot;#857044&quot;,fontname=&quot;DejaVu Sans&quot;,fontsize=11,margin=&quot;0.15,0.12&quot;]; edge [fontname=&quot;DejaVu Sans&quot;,fontsize=10,color=&quot;#5C584E&quot;];
+a [label=&quot;Abrir app / reinicio / cambio
+de hora / permiso recuperado&quot;];b [label=&quot;Leer planes y ocurrencias Room&quot;];c [label=&quot;¿Origen resuelto o revisión vieja?&quot;,shape=diamond];d [label=&quot;Cancelar identidad anterior
+y registrar sincronización&quot;];e [label=&quot;¿Instante futuro y
+configuración completa?&quot;,shape=diamond];f [label=&quot;No reemitir avisos vencidos
+Mostrar configuración si falta&quot;];g [label=&quot;¿Permisos disponibles?&quot;,shape=diamond];h [label=&quot;Programar idempotentemente
+Registrar resultado&quot;];i [label=&quot;Mostrar bloqueo / recuperación
+No marcar programado&quot;];a -&gt; b -&gt; c;c -&gt; d [label=&quot;sí&quot;];c -&gt; e [label=&quot;no&quot;];e -&gt; f [label=&quot;no&quot;];e -&gt; g [label=&quot;sí&quot;];g -&gt; h [label=&quot;sí&quot;];g -&gt; i [label=&quot;no&quot;];
+}</pre></details></section><section><h2>Fuentes, recursos y límites</h2><p>Consulta técnica: 10-11-2026. Fuentes oficiales consultadas para la planificación; fijar versiones durante B-01.</p><table><tr><td>Fuente</td><td>URL</td><td>Aplicación</td></tr><tr><td>Android Architecture recommendations</td><td>https://developer.android.com/topic/architecture/recommendations</td><td>Separar UI/datos, repositorios y flujo de estado; dominio adaptado a reglas compartidas</td></tr><tr><td>Schedule alarms</td><td>https://developer.android.com/develop/background-work/services/alarms</td><td>Elegir alarmas según precisión requerida y comprobar acceso</td></tr><tr><td>Exact alarms Android 14</td><td>https://developer.android.com/about/versions/14/changes/schedule-exact-alarms</td><td>Acceso exacto no necesariamente concedido al instalar</td></tr><tr><td>Notification permission</td><td>https://developer.android.com/develop/ui/compose/notifications/notification-permission</td><td>POST_NOTIFICATIONS en Android 13+ para avisos no exentos</td></tr></table><p>Las decisiones de capas y contratos son del proyecto. La documentación Android no obliga a reproducir todas sus recomendaciones. No asumir que conceder permiso de notificaciones concede el de alarmas exactas. Prueba técnica y diagnóstico de ambos estados independientes.</p><p>Referencias de marcas utilizadas en el prototipo anterior: https://www.edelstoff.cl/wp-content/uploads/2018/11/logo-x2-blanco.png ; https://icemonkey.cl/themes/monkey/icemonkey-logo-footer.png ; https://toteat.com/ResourcePackages/Toteat/assets/dist/images/logo-black.svg . Disponibilidad pública no acredita licencia de redistribución. Verificar autorización/atribución antes de empaquetar recursos finales. Este paquete no redistribuye esos logos.</p><p>Normativa: no se certifica cumplimiento legal. B-11 debe registrar aplicabilidad, fuente oficial vigente, fecha, jurisdicción, obligación y evidencia según distribución y datos reales. No trasladar automáticamente normas web/API o estados legales antiguos de los PDF a la app offline. No hay backend ni manejo de tarjetas. Revisar dependencias/licencias y condiciones de tienda solo si se elige publicar allí.</p></section></main></html>

@@ -1,0 +1,73 @@
+<svg height="312pt" viewbox="0.00 0.00 465.20 312.38" width="465pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-01_graph0" transform="scale(1 1) rotate(0) translate(21.6 290.78)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-290.78 443.6,-290.78 443.6,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<g class="cluster" id="DG-01_clust1">
+<title>cluster_phone</title>
+<polygon fill="white" points="8,-81.43 8,-261.18 313,-261.18 313,-81.43 8,-81.43" stroke="black"></polygon>
+<text font-family="Times,serif" font-size="14.00" text-anchor="middle" x="160.5" y="-245.98">Teléfono Android</text>
+</g>
+<!-- u -->
+<g class="node" id="DG-01_node1">
+<title>u</title>
+<ellipse cx="311" cy="-21.21" fill="#f5f0e5" rx="87.86" ry="21.43" stroke="#857044"></ellipse>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="311" y="-18.41">Usuario de Vértice</text>
+</g>
+<!-- app -->
+<g class="node" id="DG-01_node2">
+<title>app</title>
+<path d="M245,-230.18C245,-230.18 129,-230.18 129,-230.18 123,-230.18 117,-224.18 117,-218.18 117,-218.18 117,-206.18 117,-206.18 117,-200.18 123,-194.18 129,-194.18 129,-194.18 245,-194.18 245,-194.18 251,-194.18 257,-200.18 257,-206.18 257,-206.18 257,-218.18 257,-218.18 257,-224.18 251,-230.18 245,-230.18" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="187" y="-209.38">Pedidos · Pagos · Gas</text>
+</g>
+<!-- u&#45;&gt;app -->
+<g class="edge" id="DG-01_edge4">
+<title>u-&gt;app</title>
+<path d="M317.49,-42.75C324.4,-68.43 332.4,-113.14 317,-147.18 307.42,-168.34 287.84,-182.56 266.72,-192.1" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="265.16,-188.96 257.27,-196.03 267.85,-195.42 265.16,-188.96" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="373.5" y="-115.8">configura / confirma</text>
+</g>
+<!-- db -->
+<g class="node" id="DG-01_node3">
+<title>db</title>
+<path d="M122,-141.82C122,-144.71 98.24,-147.05 69,-147.05 39.76,-147.05 16,-144.71 16,-141.82 16,-141.82 16,-94.78 16,-94.78 16,-91.89 39.76,-89.55 69,-89.55 98.24,-89.55 122,-91.89 122,-94.78 122,-94.78 122,-141.82 122,-141.82" fill="#f5f0e5" stroke="#857044"></path>
+<path d="M122,-141.82C122,-138.94 98.24,-136.6 69,-136.6 39.76,-136.6 16,-138.94 16,-141.82" fill="none" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="69" y="-121.5">Room / SQLite</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="69" y="-109.5">Datos privados</text>
+</g>
+<!-- app&#45;&gt;db -->
+<g class="edge" id="DG-01_edge1">
+<title>app-&gt;db</title>
+<path d="M117.71,-194.15C107.91,-189.51 98.6,-183.63 91,-176.18 85.54,-170.83 81.41,-163.97 78.3,-156.88" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="81.45,-155.32 74.65,-147.2 74.9,-157.79 81.45,-155.32" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="111" y="-168.18">persiste</text>
+</g>
+<!-- os -->
+<g class="node" id="DG-01_node4">
+<title>os</title>
+<path d="M293,-139.3C293,-139.3 159,-139.3 159,-139.3 153,-139.3 147,-133.3 147,-127.3 147,-127.3 147,-109.3 147,-109.3 147,-103.3 153,-97.3 159,-97.3 159,-97.3 293,-97.3 293,-97.3 299,-97.3 305,-103.3 305,-109.3 305,-109.3 305,-127.3 305,-127.3 305,-133.3 299,-139.3 293,-139.3" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="226" y="-121.5">Alarmas y notificaciones</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="226" y="-109.5">Sistema Android</text>
+</g>
+<!-- app&#45;&gt;os -->
+<g class="edge" id="DG-01_edge2">
+<title>app-&gt;os</title>
+<path d="M151.57,-193.97C140.38,-186.07 132.44,-176.05 139,-165.18 143.79,-157.23 150.47,-150.59 158.02,-145.06" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="160.07,-147.9 166.5,-139.49 156.22,-142.05 160.07,-147.9" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="186" y="-168.18">programa / cancela</text>
+</g>
+<!-- os&#45;&gt;u -->
+<g class="edge" id="DG-01_edge5">
+<title>os-&gt;u</title>
+<path d="M244.03,-97.14C256.39,-83.3 272.95,-64.78 286.51,-49.61" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="289.24,-51.81 293.29,-42.02 284.02,-47.15 289.24,-51.81" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="289.5" y="-63.43">avisa</text>
+</g>
+<!-- os&#45;&gt;app -->
+<g class="edge" id="DG-01_edge3">
+<title>os-&gt;app</title>
+<path d="M234.94,-139.45C238.58,-150.77 240.75,-164.86 235,-176.18 232.95,-180.22 230.18,-183.9 227.02,-187.23" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="224.63,-184.67 219.55,-193.96 229.32,-189.86 224.63,-184.67" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="258" y="-168.18">eventos</text>
+</g>
+</g>
+</svg>

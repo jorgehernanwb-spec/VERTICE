@@ -1,0 +1,86 @@
+<svg height="255pt" viewbox="0.00 0.00 1038.87 255.05" width="1039pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-02_graph0" transform="scale(1 1) rotate(0) translate(21.6 233.45)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-233.45 1017.27,-233.45 1017.27,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<g class="cluster" id="DG-02_clust1">
+<title>cluster_app</title>
+<polygon fill="white" points="8,-8 8,-167.85 880,-167.85 880,-8 8,-8" stroke="black"></polygon>
+<text font-family="Times,serif" font-size="14.00" text-anchor="middle" x="444" y="-152.65">Vértice</text>
+</g>
+<!-- u -->
+<g class="node" id="DG-02_node1">
+<title>u</title>
+<path d="M860,-211.85C860,-211.85 774,-211.85 774,-211.85 768,-211.85 762,-205.85 762,-199.85 762,-199.85 762,-187.85 762,-187.85 762,-181.85 768,-175.85 774,-175.85 774,-175.85 860,-175.85 860,-175.85 866,-175.85 872,-181.85 872,-187.85 872,-187.85 872,-199.85 872,-199.85 872,-205.85 866,-211.85 860,-211.85" fill="#f5f0e5" stroke="transparent"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="817" y="-191.05">«actor» Usuario</text>
+</g>
+<!-- a -->
+<g class="node" id="DG-02_node2">
+<title>a</title>
+<ellipse cx="121" cy="-115.64" fill="#f5f0e5" rx="105.22" ry="21.43" stroke="#857044"></ellipse>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="121" y="-112.84">Gestionar proveedores</text>
+</g>
+<!-- u&#45;&gt;a -->
+<g class="edge" id="DG-02_edge4">
+<title>u-&gt;a</title>
+<path d="M761.58,-193.02C636.84,-192.99 337.25,-190.48 239,-167.85 209.73,-161.11 178.64,-147.32 155.73,-135.74" fill="none" stroke="#5c584e"></path>
+</g>
+<!-- b -->
+<g class="node" id="DG-02_node3">
+<title>b</title>
+<ellipse cx="151" cy="-37.21" fill="#f5f0e5" rx="82.96" ry="21.43" stroke="#857044"></ellipse>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="151" y="-34.41">Resolver pedidos</text>
+</g>
+<!-- u&#45;&gt;b -->
+<g class="edge" id="DG-02_edge7">
+<title>u-&gt;b</title>
+<path d="M872.2,-179.77C877.18,-176.61 881.62,-172.7 885,-167.85 903.67,-141.09 907.35,-118.2 885,-94.43 840.62,-47.22 367.49,-64.7 303,-58.43 276.24,-55.82 246.93,-52.13 221.26,-48.61" fill="none" stroke="#5c584e"></path>
+</g>
+<!-- c -->
+<g class="node" id="DG-02_node4">
+<title>c</title>
+<ellipse cx="401" cy="-115.64" fill="#f5f0e5" rx="149.4" ry="21.43" stroke="#857044"></ellipse>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="401" y="-112.84">Configurar pagos / marcar pagado</text>
+</g>
+<!-- u&#45;&gt;c -->
+<g class="edge" id="DG-02_edge5">
+<title>u-&gt;c</title>
+<path d="M761.76,-190.73C709.97,-187.96 630.61,-181.71 563,-167.85 525,-160.07 483.3,-146.76 451.72,-135.67" fill="none" stroke="#5c584e"></path>
+</g>
+<!-- d -->
+<g class="node" id="DG-02_node5">
+<title>d</title>
+<ellipse cx="427" cy="-37.21" fill="#f5f0e5" rx="111.03" ry="21.43" stroke="#857044"></ellipse>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="427" y="-34.41">Registrar cambio de gas</text>
+</g>
+<!-- u&#45;&gt;d -->
+<g class="edge" id="DG-02_edge8">
+<title>u-&gt;d</title>
+<path d="M872.22,-187.03C896.66,-183.21 921.56,-177.14 929,-167.85 949.41,-142.39 950.85,-118.67 929,-94.43 903.2,-65.79 622.28,-62.89 584,-58.43 561.89,-55.85 538.05,-52.88 515.8,-50.02" fill="none" stroke="#5c584e"></path>
+</g>
+<!-- e -->
+<g class="node" id="DG-02_node6">
+<title>e</title>
+<ellipse cx="724" cy="-115.64" fill="#f5f0e5" rx="148.48" ry="21.43" stroke="#857044"></ellipse>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="724" y="-112.84">Consultar historial y estimaciones</text>
+</g>
+<!-- u&#45;&gt;e -->
+<g class="edge" id="DG-02_edge6">
+<title>u-&gt;e</title>
+<path d="M795.9,-175.56C781.86,-164.05 763.36,-148.89 748.64,-136.83" fill="none" stroke="#5c584e"></path>
+</g>
+<!-- f -->
+<g class="node" id="DG-02_node7">
+<title>f</title>
+<ellipse cx="731" cy="-37.21" fill="#f5f0e5" rx="134.2" ry="21.43" stroke="#857044"></ellipse>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="731" y="-34.41">Navegar Inicio / ajustar avisos</text>
+</g>
+<!-- u&#45;&gt;f -->
+<g class="edge" id="DG-02_edge9">
+<title>u-&gt;f</title>
+<path d="M872.19,-191.84C913.88,-189.77 966.2,-183.93 980,-167.85 1001.25,-143.09 1000.38,-119.92 980,-94.43 962.15,-72.1 899.06,-58 840.86,-49.51" fill="none" stroke="#5c584e"></path>
+</g>
+<!-- a&#45;&gt;b -->
+<!-- c&#45;&gt;d -->
+<!-- e&#45;&gt;f -->
+</g>
+</svg>

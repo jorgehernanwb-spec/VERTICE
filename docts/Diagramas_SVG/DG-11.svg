@@ -1,0 +1,78 @@
+<svg height="349pt" viewbox="0.00 0.00 523.20 348.95" width="523pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-11_graph0" transform="scale(1 1) rotate(0) translate(21.6 327.35)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-327.35 501.6,-327.35 501.6,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<g class="cluster" id="DG-11_clust1">
+<title>cluster_phone</title>
+<polygon fill="white" points="22,-8 22,-226.75 472,-226.75 472,-8 22,-8" stroke="black"></polygon>
+<text font-family="Times,serif" font-size="14.00" text-anchor="middle" x="247" y="-211.55">Dispositivo Android</text>
+</g>
+<g class="cluster" id="DG-11_clust2">
+<title>cluster_app</title>
+<polygon fill="white" points="30,-16 30,-195.75 266,-195.75 266,-16 30,-16" stroke="black"></polygon>
+<text font-family="Times,serif" font-size="14.00" text-anchor="middle" x="148" y="-180.55">APK instalado</text>
+</g>
+<!-- app -->
+<g class="node" id="DG-11_node1">
+<title>app</title>
+<path d="M245.5,-164.75C245.5,-164.75 50.5,-164.75 50.5,-164.75 44.5,-164.75 38.5,-158.75 38.5,-152.75 38.5,-152.75 38.5,-140.75 38.5,-140.75 38.5,-134.75 44.5,-128.75 50.5,-128.75 50.5,-128.75 245.5,-128.75 245.5,-128.75 251.5,-128.75 257.5,-134.75 257.5,-140.75 257.5,-140.75 257.5,-152.75 257.5,-152.75 257.5,-158.75 251.5,-164.75 245.5,-164.75" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="148" y="-143.95">Compose + dominio + adaptadores</text>
+</g>
+<!-- private -->
+<g class="node" id="DG-11_node2">
+<title>private</title>
+<path d="M217.5,-76.4C217.5,-79.28 186.35,-81.63 148,-81.63 109.65,-81.63 78.5,-79.28 78.5,-76.4 78.5,-76.4 78.5,-29.35 78.5,-29.35 78.5,-26.47 109.65,-24.12 148,-24.12 186.35,-24.12 217.5,-26.47 217.5,-29.35 217.5,-29.35 217.5,-76.4 217.5,-76.4" fill="#f5f0e5" stroke="#857044"></path>
+<path d="M217.5,-76.4C217.5,-73.51 186.35,-71.17 148,-71.17 109.65,-71.17 78.5,-73.51 78.5,-76.4" fill="none" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="148" y="-56.08">Sandbox privado</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="148" y="-44.08">Room / configuración</text>
+</g>
+<!-- app&#45;&gt;private -->
+<g class="edge" id="DG-11_edge1">
+<title>app-&gt;private</title>
+<path d="M148,-128.47C148,-118.24 148,-104.84 148,-92.23" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="151.5,-91.91 148,-81.91 144.5,-91.91 151.5,-91.91" stroke="#5c584e"></polygon>
+</g>
+<!-- os -->
+<g class="node" id="DG-11_node3">
+<title>os</title>
+<path d="M452,-73.88C452,-73.88 286,-73.88 286,-73.88 280,-73.88 274,-67.88 274,-61.88 274,-61.88 274,-43.88 274,-43.88 274,-37.88 280,-31.88 286,-31.88 286,-31.88 452,-31.88 452,-31.88 458,-31.88 464,-37.88 464,-43.88 464,-43.88 464,-61.88 464,-61.88 464,-67.88 458,-73.88 452,-73.88" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="369" y="-56.08">Servicios del sistema</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="369" y="-44.08">AlarmManager / notificaciones</text>
+</g>
+<!-- app&#45;&gt;os -->
+<g class="edge" id="DG-11_edge2">
+<title>app-&gt;os</title>
+<path d="M189.05,-128.68C223.46,-114.38 272.97,-93.8 311.36,-77.84" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="312.97,-80.96 320.86,-73.89 310.28,-74.49 312.97,-80.96" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="304" y="-102.75">APIs con permisos</text>
+</g>
+<!-- debug -->
+<g class="node" id="DG-11_node4">
+<title>debug</title>
+<path d="M118,-305.75C118,-305.75 12,-305.75 12,-305.75 6,-305.75 0,-299.75 0,-293.75 0,-293.75 0,-275.75 0,-275.75 0,-269.75 6,-263.75 12,-263.75 12,-263.75 118,-263.75 118,-263.75 124,-263.75 130,-269.75 130,-275.75 130,-275.75 130,-293.75 130,-293.75 130,-299.75 124,-305.75 118,-305.75" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="65" y="-287.95">Variante debug</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="65" y="-275.95">Inspector y fixtures</text>
+</g>
+<!-- debug&#45;&gt;app -->
+<g class="edge" id="DG-11_edge3">
+<title>debug-&gt;app</title>
+<path d="M66.33,-263.47C67.52,-254.35 69.77,-243.66 74,-234.75 85.25,-211.04 104.65,-188.6 120.76,-172.44" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="123.64,-174.53 128.36,-165.04 118.75,-169.51 123.64,-174.53" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="137.5" y="-237.75">compilación de desarrollo</text>
+</g>
+<!-- release -->
+<g class="node" id="DG-11_node5">
+<title>release</title>
+<path d="M296.5,-305.75C296.5,-305.75 167.5,-305.75 167.5,-305.75 161.5,-305.75 155.5,-299.75 155.5,-293.75 155.5,-293.75 155.5,-275.75 155.5,-275.75 155.5,-269.75 161.5,-263.75 167.5,-263.75 167.5,-263.75 296.5,-263.75 296.5,-263.75 302.5,-263.75 308.5,-269.75 308.5,-275.75 308.5,-275.75 308.5,-293.75 308.5,-293.75 308.5,-299.75 302.5,-305.75 296.5,-305.75" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="232" y="-287.95">Variante release</text>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="232" y="-275.95">Sin inspector ni fixtures</text>
+</g>
+<!-- release&#45;&gt;app -->
+<g class="edge" id="DG-11_edge4">
+<title>release-&gt;app</title>
+<path d="M220.28,-263.64C215.05,-254.75 208.78,-244.19 203,-234.75 190.29,-213.98 175.53,-190.68 164.5,-173.42" fill="none" stroke="#5c584e" stroke-dasharray="5,2"></path>
+<polygon fill="#5c584e" points="167.45,-171.52 159.11,-164.99 161.55,-175.3 167.45,-171.52" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="267.5" y="-237.75">compilación de entrega</text>
+</g>
+</g>
+</svg>

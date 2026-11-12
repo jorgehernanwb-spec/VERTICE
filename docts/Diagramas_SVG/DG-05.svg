@@ -1,0 +1,71 @@
+<svg height="203pt" viewbox="0.00 0.00 603.20 202.80" width="603pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g class="graph" id="DG-05_graph0" transform="scale(1 1) rotate(0) translate(21.6 181.2)">
+<title>G</title>
+<polygon fill="white" points="-21.6,21.6 -21.6,-181.2 581.6,-181.2 581.6,21.6 -21.6,21.6" stroke="transparent"></polygon>
+<!-- start -->
+<g class="node" id="DG-05_node1">
+<title>start</title>
+<ellipse cx="200.5" cy="-157.8" fill="#f5f0e5" rx="1.8" ry="1.8" stroke="#857044"></ellipse>
+</g>
+<!-- p -->
+<g class="node" id="DG-05_node2">
+<title>p</title>
+<path d="M227,-119C227,-119 174,-119 174,-119 168,-119 162,-113 162,-107 162,-107 162,-95 162,-95 162,-89 168,-83 174,-83 174,-83 227,-83 227,-83 233,-83 239,-89 239,-95 239,-95 239,-107 239,-107 239,-113 233,-119 227,-119" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="200.5" y="-98.2">Pendiente</text>
+</g>
+<!-- start&#45;&gt;p -->
+<g class="edge" id="DG-05_edge1">
+<title>start-&gt;p</title>
+<path d="M200.5,-155.85C200.5,-152.49 200.5,-140.73 200.5,-129.05" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="204,-129.02 200.5,-119.02 197,-129.02 204,-129.02" stroke="#5c584e"></polygon>
+</g>
+<!-- p&#45;&gt;p -->
+<g class="edge" id="DG-05_edge4">
+<title>p-&gt;p</title>
+<path d="M239.25,-107.75C252.91,-107.85 264,-105.61 264,-101 264,-97.62 258.02,-95.51 249.43,-94.67" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="249.39,-91.16 239.25,-94.25 249.1,-98.16 249.39,-91.16" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="317" y="-104">aviso / fin de ventana</text>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="317" y="-93">sin respuesta</text>
+</g>
+<!-- d -->
+<g class="node" id="DG-05_node3">
+<title>d</title>
+<path d="M101,-36C101,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 101,0 101,0 107,0 113,-6 113,-12 113,-12 113,-24 113,-24 113,-30 107,-36 101,-36" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="56.5" y="-15.2">Pedido realizado</text>
+</g>
+<!-- p&#45;&gt;d -->
+<g class="edge" id="DG-05_edge2">
+<title>p-&gt;d</title>
+<path d="M169.96,-82.82C148.39,-70.69 119.28,-54.31 95.95,-41.19" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="97.43,-38.01 86.99,-36.15 93.99,-44.11 97.43,-38.01" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="161" y="-57">confirmar</text>
+</g>
+<!-- n -->
+<g class="node" id="DG-05_node4">
+<title>n</title>
+<path d="M393,-36C393,-36 298,-36 298,-36 292,-36 286,-30 286,-24 286,-24 286,-12 286,-12 286,-6 292,0 298,0 298,0 393,0 393,0 399,0 405,-6 405,-12 405,-12 405,-24 405,-24 405,-30 399,-36 393,-36" fill="#f5f0e5" stroke="#857044"></path>
+<text font-family="DejaVu Sans" font-size="11.00" text-anchor="middle" x="345.5" y="-15.2">No necesito pedir</text>
+</g>
+<!-- p&#45;&gt;n -->
+<g class="edge" id="DG-05_edge3">
+<title>p-&gt;n</title>
+<path d="M231.25,-82.82C252.97,-70.69 282.28,-54.31 305.78,-41.19" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="307.77,-44.09 314.79,-36.15 304.36,-37.97 307.77,-44.09" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="310" y="-57">no necesito</text>
+</g>
+<!-- d&#45;&gt;d -->
+<g class="edge" id="DG-05_edge5">
+<title>d-&gt;d</title>
+<path d="M113.25,-25.4C127.41,-24.88 138,-22.41 138,-18 138,-14.72 132.17,-12.52 123.37,-11.39" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="123.49,-7.89 113.25,-10.6 122.95,-14.87 123.49,-7.89" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="203" y="-15.5">acción repetida: sin efecto</text>
+</g>
+<!-- n&#45;&gt;n -->
+<g class="edge" id="DG-05_edge6">
+<title>n-&gt;n</title>
+<path d="M405.12,-25.37C419.41,-24.79 430,-22.34 430,-18 430,-14.78 424.17,-12.6 415.31,-11.45" fill="none" stroke="#5c584e"></path>
+<polygon fill="#5c584e" points="415.36,-7.95 405.12,-10.63 414.8,-14.92 415.36,-7.95" stroke="#5c584e"></polygon>
+<text font-family="DejaVu Sans" font-size="10.00" text-anchor="middle" x="495" y="-15.5">acción repetida: sin efecto</text>
+</g>
+</g>
+</svg>
