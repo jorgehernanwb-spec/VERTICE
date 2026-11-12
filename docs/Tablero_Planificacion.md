@@ -3,12 +3,12 @@
 
 ## Tablero de desarrollo
 
-Tablero documental, no sincronizado con una plataforma externa. Columnas: Preparado, Pendiente, En curso, En revisión, Hecho. Solo B-00 está preparado; ningún código está terminado. Mover a Hecho exige evidencia y aceptación.
+Tablero documental, no sincronizado con una plataforma externa. Columnas: Preparado, Pendiente, En curso, En revisión, Hecho. B-00 está preparado y B-01 está completada técnicamente; las funcionalidades de la aplicación siguen pendientes. Mover a Hecho exige evidencia y aceptación.
 
 | ID | Tarea | Estado | Depende de | Requisitos | Aceptación |
 | --- | --- | --- | --- | --- | --- |
 | B-00 | Documentación y modelado | Preparado | — | RF-01…12 / RNF-01…06 | Este paquete y diagramas coherentes |
-| B-01 | Crear proyecto y fijar entorno | Pendiente | B-00 | RNF-05 | Gradle wrapper, catálogo de versiones, build debug y README reproducible |
+| B-01 | Verificar entorno existente | Hecho (completada técnicamente) | B-00 | RNF-05 | Wrapper, versiones, build debug, prueba unitaria y Lint verificados. Comandos, resultados, advertencias y límites en [B-01_Verificacion_Entorno.md](B-01_Verificacion_Entorno.md). Cierre documental: 12-11-2026; sin commit automático |
 | B-02 | Prueba técnica de notificaciones | Pendiente | B-01 | RF-08 | Permitir/denegar/revocar; alarma en dispositivo y diagnóstico con evidencia |
 | B-03 | Dominio y calendario | Pendiente | B-01 | RF-02…06,RF-11 | Medianoche, DST, idempotencia y estadística probadas con reloj fijo |
 | B-04 | Room y repositorios | Pendiente | B-03 | RF-01,RF-07,RNF-02 | Unicidad, transacciones, reapertura y esquema exportado |
